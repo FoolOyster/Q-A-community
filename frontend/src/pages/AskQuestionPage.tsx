@@ -16,6 +16,29 @@ import './page.css'
 
 const CATEGORIES = ['前端开发', '后端开发', '数据库', '算法', '工程化', '职场交流']
 const AUTO_SAVE_INTERVAL = 8000
+const TOOLBAR_GROUPS = [
+  [
+    { label: '加粗', action: 'bold', shortcut: 'Ctrl/Cmd+B' },
+    { label: '斜体', action: 'italic', shortcut: 'Ctrl/Cmd+I' },
+    { label: '链接', action: 'link', shortcut: 'Ctrl/Cmd+K' },
+    { label: '图片', action: 'image', shortcut: 'Ctrl/Cmd+Shift+I' },
+  ],
+  [
+    { label: '标题', action: 'heading', shortcut: 'Ctrl/Cmd+Shift+H' },
+    { label: '引用', action: 'quote', shortcut: 'Ctrl/Cmd+Shift+Q' },
+    { label: '无序列表', action: 'bullet', shortcut: 'Ctrl/Cmd+Shift+L' },
+    { label: '有序列表', action: 'ordered', shortcut: 'Ctrl/Cmd+Shift+O' },
+    { label: '任务列表', action: 'task', shortcut: 'Ctrl/Cmd+Shift+T' },
+  ],
+  [
+    { label: '行内代码', action: 'inlineCode', shortcut: '反引号' },
+    { label: '代码块', action: 'codeBlock', shortcut: 'Ctrl/Cmd+Shift+C' },
+    { label: '分割线', action: 'divider', shortcut: 'Ctrl/Cmd+Shift+D' },
+    { label: '保存草稿', action: 'saveDraft', shortcut: 'Ctrl/Cmd+S' },
+    { label: '撤销', action: 'undo', shortcut: 'Ctrl/Cmd+Z' },
+    { label: '重做', action: 'redo', shortcut: 'Ctrl/Cmd+Shift+Z' },
+  ],
+]
 
 interface EditorDraft {
   title: string
@@ -119,6 +142,8 @@ export function AskQuestionPage() {
   const questionIdParam = searchParams.get('questionId')
   const editingQuestionId = questionIdParam ? Number(questionIdParam) : null
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
+  const undoStackRef = useRef<string[]>([])
+  const redoStackRef = useRef<string[]>([])
 
   const [draft, setDraft] = useState<EditorDraft>(buildInitialDraft)
   const [isLoading, setIsLoading] = useState(Boolean(editingQuestionId))
@@ -129,12 +154,16 @@ export function AskQuestionPage() {
   const draftKey = useMemo(() => createDraftKey(editingQuestionId), [editingQuestionId])
   const isEditMode = Boolean(editingQuestionId)
   const parsedTags = useMemo(() => parseTags(draft.category, draft.tagsInput), [draft.category, draft.tagsInput])
+  const wordCount = useMemo(() => draft.content.trim().length, [draft.content])
 
   useEffect(() => {
     if (!isAuthenticated) {
-      navigate('/login', { replace: true, state: { redirectTo: '/questions/ask' } })
+      navigate('/login', {
+        replace: true,
+        state: { redirectTo: isEditMode && editingQuestionId ? `/questions/ask?questionId=${editingQuestionId}` : '/questions/ask' },
+      })
     }
-  }, [isAuthenticated, navigate])
+  }, [editingQuestionId, isAuthenticated, isEditMode, navigate])
 
   useEffect(() => {
     let isMounted = true
@@ -214,6 +243,14 @@ export function AskQuestionPage() {
     }))
   }
 
+  function pushHistorySnapshot(previousContent: string) {
+    undoStackRef.current.push(previousContent)
+    if (undoStackRef.current.length > 200) {
+      undoStackRef.current.shift()
+    }
+    redoStackRef.current = []
+  }
+
   function setTextareaSelection(start: number, end: number) {
     window.requestAnimationFrame(() => {
       textareaRef.current?.focus()
@@ -236,6 +273,9 @@ export function AskQuestionPage() {
       suffix,
     )
 
+    if (nextText !== draft.content) {
+      pushHistorySnapshot(draft.content)
+    }
     updateDraft('content', nextText)
     setTextareaSelection(cursorStart, cursorEnd)
   }
@@ -254,7 +294,121 @@ export function AskQuestionPage() {
       blockPrefix,
     )
 
+    if (nextText !== draft.content) {
+      pushHistorySnapshot(draft.content)
+    }
     updateDraft('content', nextText)
+  }
+
+  function handleToolbarInsert(text: string) {
+    const textarea = textareaRef.current
+
+    if (!textarea) {
+      return
+    }
+
+    const { nextText, cursorStart, cursorEnd } = applyWrap(
+      draft.content,
+      textarea.selectionStart,
+      textarea.selectionEnd,
+      text,
+      '',
+    )
+
+    pushHistorySnapshot(draft.content)
+    updateDraft('content', nextText)
+    setTextareaSelection(cursorStart, cursorEnd)
+  }
+
+  function handleUndo() {
+    if (undoStackRef.current.length === 0) {
+      return
+    }
+
+    const previous = undoStackRef.current.pop()
+
+    if (typeof previous === 'undefined') {
+      return
+    }
+
+    redoStackRef.current.push(draft.content)
+    updateDraft('content', previous)
+  }
+
+  function handleRedo() {
+    if (redoStackRef.current.length === 0) {
+      return
+    }
+
+    const next = redoStackRef.current.pop()
+
+    if (typeof next === 'undefined') {
+      return
+    }
+
+    undoStackRef.current.push(draft.content)
+    updateDraft('content', next)
+  }
+
+  function saveDraftNow() {
+    const snapshot = {
+      ...draft,
+      updatedAt: Date.now(),
+    }
+
+    window.localStorage.setItem(draftKey, JSON.stringify(snapshot))
+    setSaveMessage(`草稿已手动保存 · ${new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`)
+  }
+
+  function handleToolbarAction(action: string) {
+    switch (action) {
+      case 'bold':
+        handleToolbarWrap('**')
+        return
+      case 'italic':
+        handleToolbarWrap('*')
+        return
+      case 'link':
+        handleToolbarWrap('[', '](https://)')
+        return
+      case 'image':
+        handleToolbarWrap('![图片描述](', ')')
+        return
+      case 'heading':
+        handleToolbarBlock('# ')
+        return
+      case 'quote':
+        handleToolbarBlock('> ')
+        return
+      case 'bullet':
+        handleToolbarBlock('- ')
+        return
+      case 'ordered':
+        handleToolbarBlock('1. ')
+        return
+      case 'task':
+        handleToolbarBlock('- [ ] ')
+        return
+      case 'inlineCode':
+        handleToolbarWrap('`')
+        return
+      case 'codeBlock':
+        handleToolbarWrap('\n```ts\n', '\n```\n')
+        return
+      case 'divider':
+        handleToolbarInsert('\n---\n')
+        return
+      case 'saveDraft':
+        saveDraftNow()
+        return
+      case 'undo':
+        handleUndo()
+        return
+      case 'redo':
+        handleRedo()
+        return
+      default:
+    }
   }
 
   function handleEditorKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -270,30 +424,76 @@ export function AskQuestionPage() {
       return
     }
 
-    if (event.key.toLowerCase() === 'b') {
+    const lowerKey = event.key.toLowerCase()
+
+    if (lowerKey === 'b') {
       event.preventDefault()
       handleToolbarWrap('**')
     }
 
-    if (event.key.toLowerCase() === 'i') {
+    if (lowerKey === 'i' && !event.shiftKey) {
       event.preventDefault()
       handleToolbarWrap('*')
     }
 
-    if (event.key.toLowerCase() === 'k') {
+    if (lowerKey === 'k') {
       event.preventDefault()
       handleToolbarWrap('[', '](https://)')
     }
 
-    if (event.key.toLowerCase() === 's') {
+    if (lowerKey === 's') {
       event.preventDefault()
-      const snapshot = {
-        ...draft,
-        updatedAt: Date.now(),
-      }
+      saveDraftNow()
+    }
 
-      window.localStorage.setItem(draftKey, JSON.stringify(snapshot))
-      setSaveMessage(`草稿已手动保存 · ${new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`)
+    if (lowerKey === 'z' && !event.shiftKey) {
+      event.preventDefault()
+      handleUndo()
+    }
+
+    if (lowerKey === 'z' && event.shiftKey) {
+      event.preventDefault()
+      handleRedo()
+    }
+
+    if (lowerKey === 'q' && event.shiftKey) {
+      event.preventDefault()
+      handleToolbarBlock('> ')
+    }
+
+    if (lowerKey === 'l' && event.shiftKey) {
+      event.preventDefault()
+      handleToolbarBlock('- ')
+    }
+
+    if (lowerKey === 'o' && event.shiftKey) {
+      event.preventDefault()
+      handleToolbarBlock('1. ')
+    }
+
+    if (lowerKey === 't' && event.shiftKey) {
+      event.preventDefault()
+      handleToolbarBlock('- [ ] ')
+    }
+
+    if (lowerKey === 'c' && event.shiftKey) {
+      event.preventDefault()
+      handleToolbarWrap('\n```ts\n', '\n```\n')
+    }
+
+    if (lowerKey === 'h' && event.shiftKey) {
+      event.preventDefault()
+      handleToolbarBlock('# ')
+    }
+
+    if (lowerKey === 'd' && event.shiftKey) {
+      event.preventDefault()
+      handleToolbarInsert('\n---\n')
+    }
+
+    if (lowerKey === 'i' && event.shiftKey) {
+      event.preventDefault()
+      handleToolbarWrap('![图片描述](', ')')
     }
   }
 
@@ -372,9 +572,15 @@ export function AskQuestionPage() {
             <div className="skeleton skeleton--line" style={{ width: '35%' }} />
             <div className="skeleton" style={{ minHeight: '28rem', borderRadius: '1rem' }} />
           </div>
-          <div className="editor-page__panel">
-            <div className="skeleton skeleton--line" style={{ width: '35%' }} />
-            <div className="skeleton" style={{ minHeight: '28rem', borderRadius: '1rem' }} />
+          <div className="editor-page__workspace">
+            <div className="editor-page__panel">
+              <div className="skeleton skeleton--line" style={{ width: '35%' }} />
+              <div className="skeleton" style={{ minHeight: '28rem', borderRadius: '1rem' }} />
+            </div>
+            <div className="editor-page__panel">
+              <div className="skeleton skeleton--line" style={{ width: '35%' }} />
+              <div className="skeleton" style={{ minHeight: '28rem', borderRadius: '1rem' }} />
+            </div>
           </div>
         </div>
       </section>
@@ -388,145 +594,172 @@ export function AskQuestionPage() {
           <span className="home-page__eyebrow">{isEditMode ? '编辑问题' : '发布问题'}</span>
           <h1 className="page-title">{isEditMode ? '编辑你的问题' : '写下你的问题'}</h1>
           <p className="page-desc">
-            支持 Markdown、快捷键和本地草稿自动保存。自动保存仅保存到本地草稿，不等同于发布。
+            参考文章编辑页的双栏布局，左侧维护基础信息，右侧专注 Markdown 编辑与实时预览。
           </p>
         </div>
         <div className="editor-page__status">
           {saveMessage ? <span className="editor-page__status-text">{saveMessage}</span> : null}
           <button className="question-detail__button" type="button" onClick={handleSubmit} disabled={isSubmitting}>
-            {isSubmitting ? '保存中...' : isEditMode ? '保存修改' : '发布问题'}
+            {isSubmitting ? '保存中...' : isEditMode ? '更新问题' : '发布问题'}
           </button>
         </div>
       </div>
 
       {error ? <div className="auth-form__error">{error}</div> : null}
 
-      <div className="editor-page__meta-grid">
-        <div className="auth-form__group">
-          <label className="auth-form__label" htmlFor="question-title">
-            标题
-          </label>
-          <input
-            id="question-title"
-            className="auth-form__input"
-            value={draft.title}
-            onChange={(event) => updateDraft('title', event.target.value)}
-            placeholder="请用一句话清晰描述你的问题"
-          />
-        </div>
-
-        <div className="auth-form__group">
-          <label className="auth-form__label" htmlFor="question-category">
-            分类
-          </label>
-          <select
-            id="question-category"
-            className="editor-page__select"
-            value={draft.category}
-            onChange={(event) => updateDraft('category', event.target.value)}
-          >
-            <option value="">请选择分类</option>
-            {CATEGORIES.map((category) => (
-              <option key={category} value={category}>
-                {category}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="auth-form__group">
-          <label className="auth-form__label" htmlFor="question-tags">
-            标签
-          </label>
-          <input
-            id="question-tags"
-            className="auth-form__input"
-            value={draft.tagsInput}
-            onChange={(event) => updateDraft('tagsInput', event.target.value)}
-            placeholder="多个标签用逗号或空格分隔"
-          />
-        </div>
-
-        <div className="auth-form__group">
-          <label className="auth-form__label" htmlFor="question-cover">
-            上传封面
-          </label>
-          <input id="question-cover" className="editor-page__file-input" type="file" accept="image/*" onChange={handleCoverUpload} />
-        </div>
-      </div>
-
-      {parsedTags.length > 0 ? (
-        <div className="editor-page__tags-preview">
-          {parsedTags.map((tag) => (
-            <span key={tag} className="question-detail__tag">
-              {tag}
-            </span>
-          ))}
-        </div>
-      ) : null}
-
-      {draft.cover ? (
-        <div className="editor-page__cover-preview">
-          <img src={draft.cover} alt="问题封面预览" />
-        </div>
-      ) : null}
-
-      <div className="editor-page__toolbar">
-        <button type="button" className="editor-page__tool" onClick={() => handleToolbarWrap('**')} title="Ctrl/Cmd + B">
-          加粗
-        </button>
-        <button type="button" className="editor-page__tool" onClick={() => handleToolbarWrap('*')} title="Ctrl/Cmd + I">
-          斜体
-        </button>
-        <button type="button" className="editor-page__tool" onClick={() => handleToolbarBlock('# ')}>
-          标题
-        </button>
-        <button type="button" className="editor-page__tool" onClick={() => handleToolbarBlock('> ')}>
-          引用
-        </button>
-        <button type="button" className="editor-page__tool" onClick={() => handleToolbarBlock('- ')}>
-          列表
-        </button>
-        <button type="button" className="editor-page__tool" onClick={() => handleToolbarWrap('`')} >
-          行内代码
-        </button>
-        <button type="button" className="editor-page__tool" onClick={() => handleToolbarWrap('\n```ts\n', '\n```\n')}>
-          代码块
-        </button>
-        <button type="button" className="editor-page__tool" onClick={() => handleToolbarWrap('[', '](https://)')} title="Ctrl/Cmd + K">
-          链接
-        </button>
-      </div>
-
       <div className="editor-page__layout">
-        <section className="editor-page__panel">
-          <div className="editor-page__panel-header">
-            <strong>编辑区</strong>
-            <span>快捷键：Ctrl/Cmd+B、I、K、S，Tab 缩进</span>
-          </div>
-          <textarea
-            ref={textareaRef}
-            className="editor-page__editor"
-            value={draft.content}
-            onChange={(event) => updateDraft('content', event.target.value)}
-            onKeyDown={handleEditorKeyDown}
-            placeholder="在这里输入 Markdown 内容..."
-          />
-        </section>
+        <aside className="editor-page__sidebar">
+          <section className="editor-page__panel">
+            <div className="editor-page__panel-header">
+              <strong>问题信息</strong>
+              <span>{isEditMode ? '更新模式' : '发布模式'}</span>
+            </div>
 
-        <section className="editor-page__panel">
-          <div className="editor-page__panel-header">
-            <strong>实时预览</strong>
-            <span>保存前先检查排版效果</span>
-          </div>
-          <div className="editor-page__preview">
-            {draft.content.trim() ? (
-              <MarkdownContent content={draft.content} />
-            ) : (
-              <div className="question-detail__login-tip">开始输入内容后，这里会实时显示 Markdown 预览。</div>
-            )}
-          </div>
-        </section>
+            <div className="editor-page__meta-grid editor-page__meta-grid--single">
+              <div className="auth-form__group">
+                <label className="auth-form__label" htmlFor="question-title">
+                  标题
+                </label>
+                <input
+                  id="question-title"
+                  className="auth-form__input"
+                  value={draft.title}
+                  onChange={(event) => updateDraft('title', event.target.value)}
+                  placeholder="请用一句话清晰描述你的问题"
+                />
+              </div>
+
+              <div className="auth-form__group">
+                <label className="auth-form__label" htmlFor="question-category">
+                  分类
+                </label>
+                <select
+                  id="question-category"
+                  className="editor-page__select"
+                  value={draft.category}
+                  onChange={(event) => updateDraft('category', event.target.value)}
+                >
+                  <option value="">请选择分类</option>
+                  {CATEGORIES.map((category) => (
+                    <option key={category} value={category}>
+                      {category}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="auth-form__group">
+                <label className="auth-form__label" htmlFor="question-tags">
+                  标签
+                </label>
+                <input
+                  id="question-tags"
+                  className="auth-form__input"
+                  value={draft.tagsInput}
+                  onChange={(event) => updateDraft('tagsInput', event.target.value)}
+                  placeholder="多个标签用逗号或空格分隔"
+                />
+              </div>
+
+              <div className="auth-form__group">
+                <label className="auth-form__label" htmlFor="question-cover">
+                  上传封面
+                </label>
+                <input
+                  id="question-cover"
+                  className="editor-page__file-input"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleCoverUpload}
+                />
+              </div>
+            </div>
+
+            {parsedTags.length > 0 ? (
+              <div className="editor-page__tags-preview">
+                {parsedTags.map((tag) => (
+                  <span key={tag} className="question-detail__tag">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            ) : null}
+
+            {draft.cover ? (
+              <div className="editor-page__cover-preview">
+                <img src={draft.cover} alt="问题封面预览" />
+              </div>
+            ) : null}
+          </section>
+
+          <section className="editor-page__panel">
+            <div className="editor-page__panel-header">
+              <strong>编辑器状态</strong>
+              <span>{wordCount} 字</span>
+            </div>
+            <div className="editor-page__helper-list">
+              <span>• 自动保存：每 8 秒本地保存一次</span>
+              <span>• `Ctrl/Cmd + S` 手动保存草稿</span>
+              <span>• `Ctrl/Cmd + Z / Shift + Z` 撤销与重做</span>
+              <span>• 支持标题、引用、任务列表、链接、图片、代码块</span>
+            </div>
+          </section>
+        </aside>
+
+        <div className="editor-page__workspace">
+          <section className="editor-page__panel">
+            <div className="editor-page__panel-header">
+              <strong>编辑区</strong>
+              <span>Markdown 编辑器</span>
+            </div>
+
+            <div className="editor-page__toolbar">
+              {TOOLBAR_GROUPS.map((group, groupIndex) => (
+                <div key={groupIndex} className="editor-page__tool-group">
+                  {group.map((tool) => (
+                    <button
+                      key={tool.action}
+                      type="button"
+                      className="editor-page__tool"
+                      onClick={() => handleToolbarAction(tool.action)}
+                      title={tool.shortcut}
+                    >
+                      {tool.label}
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+
+            <textarea
+              ref={textareaRef}
+              className="editor-page__editor"
+              value={draft.content}
+              onChange={(event) => {
+                if (event.target.value !== draft.content) {
+                  pushHistorySnapshot(draft.content)
+                }
+                updateDraft('content', event.target.value)
+              }}
+              onKeyDown={handleEditorKeyDown}
+              placeholder="在这里输入 Markdown 内容..."
+            />
+          </section>
+
+          <section className="editor-page__panel">
+            <div className="editor-page__panel-header">
+              <strong>实时预览</strong>
+              <span>与最终发布效果保持一致</span>
+            </div>
+            <div className="editor-page__preview">
+              {draft.content.trim() ? (
+                <MarkdownContent content={draft.content} />
+              ) : (
+                <div className="question-detail__login-tip">开始输入内容后，这里会实时显示 Markdown 预览。</div>
+              )}
+            </div>
+          </section>
+        </div>
       </div>
 
       <div className="editor-page__footnote">

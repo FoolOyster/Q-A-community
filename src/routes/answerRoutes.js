@@ -4,10 +4,16 @@ const {
   getAnswerDetailHandler,
   deleteAnswerHandler,
 } = require('../controllers/answerController');
+const {
+  likeAnswerHandler,
+  unlikeAnswerHandler,
+} = require('../controllers/voteController');
 
 const router = express.Router();
 
 router.get('/:id', getAnswerDetailHandler);
+router.post('/:id/like', authMiddleware, likeAnswerHandler);
+router.delete('/:id/like', authMiddleware, unlikeAnswerHandler);
 router.delete('/:id', authMiddleware, deleteAnswerHandler);
 
 module.exports = router;

@@ -37,7 +37,8 @@ export function LoginPage() {
   }
 
   return (
-    <section>
+    <section className="placeholder-page">
+      <span className="home-page__eyebrow">欢迎回来</span>
       <h1 className="page-title">登录</h1>
       <p className="page-desc">登录后即可发布问题、进入个人中心和参与互动。</p>
 

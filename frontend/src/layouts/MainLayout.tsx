@@ -13,11 +13,16 @@ export function MainLayout() {
 
   return (
     <div className="app-shell">
+      <div className="app-shell__glow app-shell__glow--left" aria-hidden="true" />
+      <div className="app-shell__glow app-shell__glow--right" aria-hidden="true" />
       <header className="app-header">
         <div className="app-header__content">
-          <Link className="app-logo" to="/">
-            问答社区
-          </Link>
+          <div className="app-brand">
+            <Link className="app-logo" to="/">
+              问答社区
+            </Link>
+            <span className="app-brand__badge">Knowledge Hub</span>
+          </div>
           <nav className="app-nav">
             {navItems.map((item) => (
               <NavLink

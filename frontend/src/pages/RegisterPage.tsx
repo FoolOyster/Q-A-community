@@ -43,7 +43,8 @@ export function RegisterPage() {
   }
 
   return (
-    <section>
+    <section className="placeholder-page">
+      <span className="home-page__eyebrow">加入社区</span>
       <h1 className="page-title">注册</h1>
       <p className="page-desc">创建账号后即可提问、回答和查看个人中心。</p>
 

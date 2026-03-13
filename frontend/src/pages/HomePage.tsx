@@ -97,9 +97,24 @@ export function HomePage() {
   return (
     <section className="page-card">
       <div className="home-page__header">
-        <div>
+        <div className="home-page__hero">
+          <span className="home-page__eyebrow">专业问答社区</span>
           <h1 className="page-title">首页问题列表</h1>
-          <p className="page-desc">浏览最新问题，按分类筛选，或通过关键字快速搜索。</p>
+          <p className="page-desc">浏览最新问题，按分类筛选，或通过关键字快速搜索，快速进入高质量讨论。</p>
+          <div className="home-page__hero-stats">
+            <div className="home-page__hero-stat">
+              <strong>{total}</strong>
+              <span>当前检索结果</span>
+            </div>
+            <div className="home-page__hero-stat">
+              <strong>{categories.length - 1 > 0 ? categories.length - 1 : 0}</strong>
+              <span>已展示分类</span>
+            </div>
+            <div className="home-page__hero-stat">
+              <strong>{selectedTag || '全部'}</strong>
+              <span>当前筛选</span>
+            </div>
+          </div>
         </div>
 
         <form className="home-page__search" onSubmit={handleSearchSubmit}>

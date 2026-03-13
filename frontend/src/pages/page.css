@@ -1,0 +1,24 @@
+.page-card {
+  padding: 2rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 1.25rem;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.04);
+}
+
+.page-title {
+  margin: 0 0 0.75rem;
+  font-size: 1.875rem;
+  line-height: 1.2;
+}
+
+.page-desc {
+  margin: 0;
+  color: #64748b;
+}
+
+.page-list {
+  margin: 1.5rem 0 0;
+  padding-left: 1.25rem;
+  color: #475569;
+}

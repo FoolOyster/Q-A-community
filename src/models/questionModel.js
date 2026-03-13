@@ -185,7 +185,9 @@ async function listQuestions(params) {
     orderByClause = 'ORDER BY q.answer_count ASC, q.created_at DESC';
   }
 
-  const offset = (Number(page) - 1) * Number(pageSize);
+  const safePage = Math.max(Number(page) || 1, 1);
+  const safePageSize = Math.min(Math.max(Number(pageSize) || 10, 1), 50);
+  const offset = (safePage - 1) * safePageSize;
   const listSql = `
     SELECT
       q.id,
@@ -205,7 +207,7 @@ async function listQuestions(params) {
     INNER JOIN users u ON q.author_id = u.id
     ${whereClause}
     ${orderByClause}
-    LIMIT ? OFFSET ?
+    LIMIT ${safePageSize} OFFSET ${offset}
   `;
 
   const countSql = `
@@ -214,7 +216,7 @@ async function listQuestions(params) {
     ${whereClause}
   `;
 
-  const [rows] = await pool.execute(listSql, [...values, Number(pageSize), offset]);
+  const [rows] = await pool.execute(listSql, values);
   const [countRows] = await pool.execute(countSql, values);
 
   return {

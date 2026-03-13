@@ -28,8 +28,8 @@
 - 根目录：产品文档、技术文档、数据库文档、历史接口草稿
 - `backend/`：Node.js + Express + MySQL 后端
 - `frontend/`：React + TypeScript + Vite 前端
-- `CONTEXT_HANDOFF.md`：面向新会话的高密度交接摘要
-- `task_plan.md` / `findings.md` / `progress.md`：文件化工作记忆
+- `planing/CONTEXT_HANDOFF.md`：面向新会话的高密度交接摘要
+- `planing/task_plan.md` / `planing/findings.md` / `planing/progress.md`：文件化工作记忆
 
 ## 已完成主线
 - 后端：认证、问题 CRUD、回答增删查、点赞、采纳、积分、个人中心统计
@@ -79,4 +79,4 @@ npm.cmd run dev
 
 ## 使用规则
 - `task_plan.md` 只记录内部计划、状态、风险，不记录外部不可信网页原文
-- 新会话开始时优先阅读本文件，再读 `findings.md` 与 `progress.md`
+- 新会话开始时优先阅读本文件，再读 `planing/findings.md` 与 `planing/progress.md`

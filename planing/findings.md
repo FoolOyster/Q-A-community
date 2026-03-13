@@ -2,8 +2,8 @@
 
 ## 文档与上下文资产
 - 根目录保留原始需求与设计文档：`PRD.md`、`TECH_DESGIN.md`、`database.md`、`接口.md`
-- 已新增 `CONTEXT_HANDOFF.md`，用于新对话快速恢复项目状态
-- 已新增 `task_plan.md`、`findings.md`、`progress.md`，用于文件化持久上下文
+- 已新增 `planing/CONTEXT_HANDOFF.md`，用于新对话快速恢复项目状态
+- 已新增 `planing/task_plan.md`、`planing/findings.md`、`planing/progress.md`，用于文件化持久上下文
 
 ## 后端实现现状
 ### 已实现接口

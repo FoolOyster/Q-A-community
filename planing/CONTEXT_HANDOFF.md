@@ -230,4 +230,4 @@ npm.cmd run dev
 ## 8. 新对话建议开场词
 可以直接在新对话里贴这句：
 
-> 请先阅读 `CONTEXT_HANDOFF.md`，基于当前问答社区项目继续开发，不要重复初始化项目。
+> 请先阅读 `planing/CONTEXT_HANDOFF.md`，基于当前问答社区项目继续开发，不要重复初始化项目。

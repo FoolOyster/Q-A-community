@@ -2,7 +2,7 @@
 
 ## 本次整理
 - 目标：把此前多轮对话中的实现结果、关键决策、当前待办统一整理为可恢复文件
-- 方法：使用 `planning-with-files` 结构维护 `task_plan.md`、`findings.md`、`progress.md`
+- 方法：使用 `planning-with-files` 结构维护 `planing/task_plan.md`、`planing/findings.md`、`planing/progress.md`
 - 结果：已形成一套适合新会话直接接手的最小上下文集合
 
 ## 已完成的关键里程碑
@@ -25,10 +25,10 @@
 - `8248a66` feat: 新增个人中心接口并优化数据库查询性能
 
 ## 当前建议的恢复顺序
-1. 先读 `CONTEXT_HANDOFF.md`
-2. 再读 `task_plan.md`
-3. 再读 `findings.md`
-4. 最后读 `progress.md`
+1. 先读 `planing/CONTEXT_HANDOFF.md`
+2. 再读 `planing/task_plan.md`
+3. 再读 `planing/findings.md`
+4. 最后读 `planing/progress.md`
 
 ## 下次继续开发建议
 1. 先确认当前优先级是功能补齐还是工程优化
@@ -37,4 +37,4 @@
 4. 如果做工程优化，优先处理路由懒加载与样式拆分
 
 ## 推荐的新会话开场提示词
-> 请先阅读 `CONTEXT_HANDOFF.md`、`task_plan.md`、`findings.md`、`progress.md`，基于当前问答社区项目继续开发，不要重复初始化项目。
+> 请先阅读 `planing/CONTEXT_HANDOFF.md`、`planing/task_plan.md`、`planing/findings.md`、`planing/progress.md`，基于当前问答社区项目继续开发，不要重复初始化项目。

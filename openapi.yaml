@@ -316,6 +316,54 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /api/answers/{id}/accept:
+    post:
+      tags: [Answers]
+      summary: 采纳回答
+      description: 只有问题发起者可以采纳回答。同一个问题允许存在多个已采纳回答。
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/AnswerId'
+      responses:
+        '200':
+          description: 采纳成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Answers]
+      summary: 取消采纳回答
+      description: 只有问题发起者可以取消采纳回答。若该问题下无其他已采纳回答，则问题状态恢复为未解决。
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/AnswerId'
+      responses:
+        '200':
+          description: 取消采纳成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   /api/questions/{id}/like:
     post:
       tags: [Votes]

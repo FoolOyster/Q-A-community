@@ -214,9 +214,41 @@ Authorization: Bearer {{token}}
   - 状态码为 `200`
   - `data.id = {{answerId}}`
 
+### 11）采纳回答
+
+- 名称：`采纳回答`
+- 方法：`POST`
+- 地址：`{{baseUrl}}/api/answers/{{answerId}}/accept`
+- 请求头：
+
+```http
+Authorization: Bearer {{token}}
+```
+
+- 断言建议：
+  - 状态码为 `200`
+  - `success = true`
+  - `message = "采纳回答成功"`
+
+### 12）取消采纳回答
+
+- 名称：`取消采纳回答`
+- 方法：`DELETE`
+- 地址：`{{baseUrl}}/api/answers/{{answerId}}/accept`
+- 请求头：
+
+```http
+Authorization: Bearer {{token}}
+```
+
+- 断言建议：
+  - 状态码为 `200`
+  - `success = true`
+  - `message = "取消采纳回答成功"`
+
 ## 4.5 点赞管理
 
-### 11）点赞问题
+### 13）点赞问题
 
 - 名称：`点赞问题`
 - 方法：`POST`
@@ -232,7 +264,7 @@ Authorization: Bearer {{token}}
   - `success = true`
   - `message = "点赞成功"`
 
-### 12）取消问题点赞
+### 14）取消问题点赞
 
 - 名称：`取消问题点赞`
 - 方法：`DELETE`
@@ -248,7 +280,7 @@ Authorization: Bearer {{token}}
   - `success = true`
   - `message = "取消点赞成功"`
 
-### 13）点赞回答
+### 15）点赞回答
 
 - 名称：`点赞回答`
 - 方法：`POST`
@@ -264,7 +296,7 @@ Authorization: Bearer {{token}}
   - `success = true`
   - `message = "点赞成功"`
 
-### 14）取消回答点赞
+### 16）取消回答点赞
 
 - 名称：`取消回答点赞`
 - 方法：`DELETE`
@@ -282,7 +314,7 @@ Authorization: Bearer {{token}}
 
 ## 4.6 清理数据
 
-### 15）删除回答
+### 17）删除回答
 
 - 名称：`删除回答`
 - 方法：`DELETE`
@@ -297,7 +329,7 @@ Authorization: Bearer {{token}}
   - 状态码为 `200`
   - `message = "回答删除成功"`
 
-### 16）删除问题
+### 18）删除问题
 
 - 名称：`删除问题`
 - 方法：`DELETE`
@@ -321,6 +353,8 @@ Authorization: Bearer {{token}}
 - 未登录创建问题
 - 非作者更新问题
 - 非作者删除问题
+- 非问题发起者采纳回答
+- 非问题发起者取消采纳回答
 - 重复点赞问题
 - 取消不存在的点赞
 - 查询不存在的问题详情

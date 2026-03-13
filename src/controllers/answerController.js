@@ -3,6 +3,8 @@ const {
   createAnswer,
   listAnswersByQuestionId,
   getAnswerById,
+  acceptAnswer,
+  unacceptAnswer,
   deleteAnswer,
 } = require('../models/answerModel');
 
@@ -133,6 +135,110 @@ async function getAnswerDetailHandler(req, res, next) {
   }
 }
 
+async function acceptAnswerHandler(req, res, next) {
+  try {
+    const answerId = Number(req.params.id);
+
+    if (!answerId) {
+      return res.status(400).json({
+        success: false,
+        data: null,
+        message: '回答 ID 不合法',
+      });
+    }
+
+    const answer = await getAnswerById(answerId);
+
+    if (!answer) {
+      return res.status(404).json({
+        success: false,
+        data: null,
+        message: '回答不存在',
+      });
+    }
+
+    const question = await getQuestionById(answer.questionId);
+
+    if (!question) {
+      return res.status(404).json({
+        success: false,
+        data: null,
+        message: '问题不存在',
+      });
+    }
+
+    if (question.authorId !== req.user.userId) {
+      return res.status(403).json({
+        success: false,
+        data: null,
+        message: '只有问题发起者才能采纳回答',
+      });
+    }
+
+    await acceptAnswer(answerId);
+
+    return res.json({
+      success: true,
+      data: null,
+      message: '采纳回答成功',
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function unacceptAnswerHandler(req, res, next) {
+  try {
+    const answerId = Number(req.params.id);
+
+    if (!answerId) {
+      return res.status(400).json({
+        success: false,
+        data: null,
+        message: '回答 ID 不合法',
+      });
+    }
+
+    const answer = await getAnswerById(answerId);
+
+    if (!answer) {
+      return res.status(404).json({
+        success: false,
+        data: null,
+        message: '回答不存在',
+      });
+    }
+
+    const question = await getQuestionById(answer.questionId);
+
+    if (!question) {
+      return res.status(404).json({
+        success: false,
+        data: null,
+        message: '问题不存在',
+      });
+    }
+
+    if (question.authorId !== req.user.userId) {
+      return res.status(403).json({
+        success: false,
+        data: null,
+        message: '只有问题发起者才能取消采纳回答',
+      });
+    }
+
+    await unacceptAnswer(answerId);
+
+    return res.json({
+      success: true,
+      data: null,
+      message: '取消采纳回答成功',
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 async function deleteAnswerHandler(req, res, next) {
   try {
     const answerId = Number(req.params.id);
@@ -179,5 +285,7 @@ module.exports = {
   createAnswerHandler,
   listAnswersHandler,
   getAnswerDetailHandler,
+  acceptAnswerHandler,
+  unacceptAnswerHandler,
   deleteAnswerHandler,
 };

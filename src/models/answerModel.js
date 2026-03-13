@@ -18,6 +18,24 @@ function formatAnswerRow(row) {
   };
 }
 
+async function syncQuestionSolvedStatus(connection, questionId) {
+  const [acceptedRows] = await connection.execute(
+    `
+      SELECT COUNT(*) AS acceptedCount
+      FROM answers
+      WHERE question_id = ? AND is_accepted = 1
+    `,
+    [questionId]
+  );
+
+  const acceptedCount = acceptedRows[0]?.acceptedCount || 0;
+
+  await connection.execute('UPDATE questions SET is_solved = ? WHERE id = ?', [
+    acceptedCount > 0 ? 1 : 0,
+    questionId,
+  ]);
+}
+
 async function createAnswer(answer) {
   const connection = await pool.getConnection();
 
@@ -105,6 +123,68 @@ async function getAnswerById(answerId) {
   return formatAnswerRow(rows[0]);
 }
 
+async function acceptAnswer(answerId) {
+  const connection = await pool.getConnection();
+
+  try {
+    await connection.beginTransaction();
+
+    const [answerRows] = await connection.execute(
+      'SELECT id, question_id, is_accepted FROM answers WHERE id = ? LIMIT 1',
+      [answerId]
+    );
+
+    const answer = answerRows[0];
+
+    if (!answer) {
+      await connection.rollback();
+      return false;
+    }
+
+    await connection.execute('UPDATE answers SET is_accepted = 1 WHERE id = ?', [answerId]);
+    await connection.execute('UPDATE questions SET is_solved = 1 WHERE id = ?', [answer.question_id]);
+
+    await connection.commit();
+    return true;
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
+}
+
+async function unacceptAnswer(answerId) {
+  const connection = await pool.getConnection();
+
+  try {
+    await connection.beginTransaction();
+
+    const [answerRows] = await connection.execute(
+      'SELECT id, question_id FROM answers WHERE id = ? LIMIT 1',
+      [answerId]
+    );
+
+    const answer = answerRows[0];
+
+    if (!answer) {
+      await connection.rollback();
+      return false;
+    }
+
+    await connection.execute('UPDATE answers SET is_accepted = 0 WHERE id = ?', [answerId]);
+    await syncQuestionSolvedStatus(connection, answer.question_id);
+
+    await connection.commit();
+    return true;
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
+}
+
 async function deleteAnswer(answer) {
   const connection = await pool.getConnection();
 
@@ -123,6 +203,7 @@ async function deleteAnswer(answer) {
         'UPDATE questions SET answer_count = IF(answer_count > 0, answer_count - 1, 0) WHERE id = ?',
         [answer.questionId]
       );
+      await syncQuestionSolvedStatus(connection, answer.questionId);
     }
 
     await connection.commit();
@@ -139,5 +220,7 @@ module.exports = {
   createAnswer,
   listAnswersByQuestionId,
   getAnswerById,
+  acceptAnswer,
+  unacceptAnswer,
   deleteAnswer,
 };

@@ -226,9 +226,22 @@ paths:
     get:
       tags: [Answers]
       summary: 获取问题回答列表
-      description: 获取指定问题下的回答列表
+      description: 获取指定问题下的回答列表，支持分页和排序
       parameters:
         - $ref: '#/components/parameters/QuestionIdForAnswer'
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 10
+            minimum: 1
+            maximum: 50
         - in: query
           name: sortBy
           schema:
@@ -841,9 +854,14 @@ components:
           type: boolean
           example: true
         data:
-          type: array
-          items:
-            $ref: '#/components/schemas/Answer'
+          type: object
+          properties:
+            list:
+              type: array
+              items:
+                $ref: '#/components/schemas/Answer'
+            pagination:
+              $ref: '#/components/schemas/Pagination'
         message:
           type: string
           example: 获取回答列表成功

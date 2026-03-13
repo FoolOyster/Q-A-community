@@ -66,7 +66,7 @@ async function createAnswer(answer) {
 }
 
 async function listAnswersByQuestionId(questionId, options = {}) {
-  const { sortBy = 'latest' } = options;
+  const { sortBy = 'latest', page = 1, pageSize = 10 } = options;
 
   let orderByClause = 'ORDER BY a.created_at DESC';
 
@@ -75,6 +75,10 @@ async function listAnswersByQuestionId(questionId, options = {}) {
   } else if (sortBy === 'acceptedFirst') {
     orderByClause = 'ORDER BY a.is_accepted DESC, a.created_at DESC';
   }
+
+  const safePage = Math.max(Number(page) || 1, 1);
+  const safePageSize = Math.min(Math.max(Number(pageSize) || 10, 1), 50);
+  const offset = (safePage - 1) * safePageSize;
 
   const [rows] = await pool.execute(
     `
@@ -92,11 +96,24 @@ async function listAnswersByQuestionId(questionId, options = {}) {
       INNER JOIN users u ON a.author_id = u.id
       WHERE a.question_id = ?
       ${orderByClause}
+      LIMIT ${safePageSize} OFFSET ${offset}
     `,
     [questionId]
   );
 
-  return rows.map(formatAnswerRow);
+  const [countRows] = await pool.execute(
+    `
+      SELECT COUNT(*) AS total
+      FROM answers
+      WHERE question_id = ?
+    `,
+    [questionId]
+  );
+
+  return {
+    list: rows.map(formatAnswerRow),
+    total: countRows[0].total,
+  };
 }
 
 async function getAnswerById(answerId) {

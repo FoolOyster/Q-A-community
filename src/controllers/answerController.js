@@ -89,13 +89,25 @@ async function listAnswersHandler(req, res, next) {
       });
     }
 
-    const list = await listAnswersByQuestionId(questionId, {
+    const page = Math.max(Number(req.query.page) || 1, 1);
+    const pageSize = Math.min(Math.max(Number(req.query.pageSize) || 10, 1), 50);
+
+    const result = await listAnswersByQuestionId(questionId, {
       sortBy: req.query.sortBy || 'latest',
+      page,
+      pageSize,
     });
 
     return res.json({
       success: true,
-      data: list,
+      data: {
+        list: result.list,
+        pagination: {
+          page,
+          pageSize,
+          total: result.total,
+        },
+      },
       message: '获取回答列表成功',
     });
   } catch (error) {

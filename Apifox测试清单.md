@@ -199,11 +199,12 @@ Authorization: Bearer {{token}}
 
 - 名称：`获取回答列表`
 - 方法：`GET`
-- 地址：`{{baseUrl}}/api/questions/{{questionId}}/answers?sortBy=latest`
+- 地址：`{{baseUrl}}/api/questions/{{questionId}}/answers?page=1&pageSize=10&sortBy=latest`
 - 断言建议：
   - 状态码为 `200`
   - `success = true`
-  - `data` 为数组
+  - `data.list` 为数组
+  - `data.pagination.page = 1`
 
 ### 10）获取回答详情
 

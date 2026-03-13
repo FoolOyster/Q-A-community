@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS `questions` (
   `title` VARCHAR(200) NOT NULL COMMENT '标题',
   `content` TEXT NOT NULL COMMENT '问题内容（Markdown）',
   `tags` JSON DEFAULT NULL COMMENT '标签JSON数组',
-  `cover` VARCHAR(255) DEFAULT NULL COMMENT '封面图地址',
+  `cover` TEXT DEFAULT NULL COMMENT '封面图地址',
   `author_id` BIGINT UNSIGNED NOT NULL COMMENT '提问者ID',
   `views` INT NOT NULL DEFAULT 0 COMMENT '浏览次数',
   `answer_count` INT NOT NULL DEFAULT 0 COMMENT '回答数量',

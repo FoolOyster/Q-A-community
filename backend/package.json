@@ -5,6 +5,7 @@
   "main": "src/app.js",
   "scripts": {
     "init-db": "node scripts/init-db.js",
+    "migrate-cover": "node scripts/migrate-cover-column.js",
     "optimize-db": "node scripts/optimize-db.js",
     "start": "node src/app.js",
     "dev": "node src/app.js"

@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet } from 'react-router-dom'
+import { useAuth } from '../hooks/useAuth'
 import './layout.css'
 
 const navItems = [
@@ -8,6 +9,8 @@ const navItems = [
 ]
 
 export function MainLayout() {
+  const { isAuthenticated, user, logout } = useAuth()
+
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -27,12 +30,23 @@ export function MainLayout() {
             ))}
           </nav>
           <div className="app-actions">
-            <Link className="app-action app-action--ghost" to="/login">
-              登录
-            </Link>
-            <Link className="app-action" to="/register">
-              注册
-            </Link>
+            {isAuthenticated ? (
+              <>
+                <span className="app-user">你好，{user?.username}</span>
+                <button className="app-action app-action--ghost" type="button" onClick={logout}>
+                  退出登录
+                </button>
+              </>
+            ) : (
+              <>
+                <Link className="app-action app-action--ghost" to="/login">
+                  登录
+                </Link>
+                <Link className="app-action" to="/register">
+                  注册
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </header>

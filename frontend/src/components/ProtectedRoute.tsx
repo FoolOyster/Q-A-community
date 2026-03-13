@@ -1,11 +1,16 @@
 import type { PropsWithChildren } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
-import { hasAuthToken } from '../utils/auth'
+import { useAuth } from '../hooks/useAuth'
 
 export function ProtectedRoute({ children }: PropsWithChildren) {
   const location = useLocation()
+  const { isAuthenticated, isInitializing } = useAuth()
 
-  if (!hasAuthToken()) {
+  if (isInitializing) {
+    return null
+  }
+
+  if (!isAuthenticated) {
     return <Navigate to="/login" replace state={{ redirectTo: location.pathname }} />
   }
 

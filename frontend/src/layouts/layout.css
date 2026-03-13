@@ -49,11 +49,18 @@
   gap: 0.75rem;
 }
 
+.app-user {
+  color: #334155;
+  font-size: 0.95rem;
+}
+
 .app-action {
   padding: 0.6rem 1rem;
   border-radius: 0.75rem;
+  border: 0;
   background: #2563eb;
   color: #fff;
+  cursor: pointer;
 }
 
 .app-action--ghost {

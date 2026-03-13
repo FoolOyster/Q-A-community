@@ -23,3 +23,7 @@ export function setAuthToken(token: string) {
 export function clearAuthToken() {
   window.localStorage.removeItem(TOKEN_KEY)
 }
+
+export function getTokenKey() {
+  return TOKEN_KEY
+}

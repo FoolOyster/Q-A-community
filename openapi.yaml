@@ -1,0 +1,813 @@
+openapi: 3.0.3
+info:
+  title: 问答社区后端接口
+  version: 1.0.0
+  description: 基于当前后端实现整理的 OpenAPI 文档，供 Swagger / Knife4j / Apifox 导入使用。
+servers:
+  - url: http://localhost:3000
+    description: 本地开发环境
+tags:
+  - name: Health
+    description: 健康检查
+  - name: Auth
+    description: 用户认证
+  - name: Questions
+    description: 问题接口
+  - name: Answers
+    description: 回答接口
+  - name: Votes
+    description: 点赞接口
+paths:
+  /api/health:
+    get:
+      tags: [Health]
+      summary: 健康检查
+      description: 检查后端服务是否正常运行
+      responses:
+        '200':
+          description: 请求成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      summary: 用户注册
+      description: 使用用户名、邮箱和密码注册账号
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: 注册成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: 用户名或邮箱已存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: 用户登录
+      description: 使用用户名和密码登录，返回 token 和用户信息
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: 登录成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/questions:
+    get:
+      tags: [Questions]
+      summary: 获取问题列表
+      description: 支持分页、关键字搜索、标签筛选和排序
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 10
+            minimum: 1
+            maximum: 50
+        - in: query
+          name: keyword
+          schema:
+            type: string
+        - in: query
+          name: tag
+          schema:
+            type: string
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [all, solved, unsolved]
+            default: all
+        - in: query
+          name: sortBy
+          schema:
+            type: string
+            enum: [latest, hot, unanswered]
+            default: latest
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionListResponse'
+    post:
+      tags: [Questions]
+      summary: 创建问题
+      description: 登录用户发布新的问题帖子
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateQuestionRequest'
+      responses:
+        '201':
+          description: 创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateIdResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/questions/{id}:
+    get:
+      tags: [Questions]
+      summary: 获取问题详情
+      description: 根据问题 ID 获取问题详情，成功访问后浏览量加 1
+      parameters:
+        - $ref: '#/components/parameters/QuestionId'
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionDetailResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Questions]
+      summary: 更新问题
+      description: 问题作者更新自己的问题，支持部分更新
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/QuestionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateQuestionRequest'
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateIdResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Questions]
+      summary: 删除问题
+      description: 问题作者删除自己的问题，同时清理该问题及其回答的点赞记录
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/QuestionId'
+      responses:
+        '200':
+          description: 删除成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/questions/{questionId}/answers:
+    get:
+      tags: [Answers]
+      summary: 获取问题回答列表
+      description: 获取指定问题下的回答列表
+      parameters:
+        - $ref: '#/components/parameters/QuestionIdForAnswer'
+        - in: query
+          name: sortBy
+          schema:
+            type: string
+            enum: [latest, hot, acceptedFirst]
+            default: latest
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnswerListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Answers]
+      summary: 创建回答
+      description: 登录用户在指定问题下发布回答
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/QuestionIdForAnswer'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAnswerRequest'
+      responses:
+        '201':
+          description: 创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateIdResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/answers/{id}:
+    get:
+      tags: [Answers]
+      summary: 获取回答详情
+      description: 根据回答 ID 获取单个回答详情
+      parameters:
+        - $ref: '#/components/parameters/AnswerId'
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnswerDetailResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Answers]
+      summary: 删除回答
+      description: 回答作者删除自己的回答，同时清理该回答点赞并减少问题回答数
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/AnswerId'
+      responses:
+        '200':
+          description: 删除成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/questions/{id}/like:
+    post:
+      tags: [Votes]
+      summary: 点赞问题
+      description: 当前登录用户给问题点赞
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/QuestionId'
+      responses:
+        '200':
+          description: 点赞成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 已点过赞
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags: [Votes]
+      summary: 取消问题点赞
+      description: 当前登录用户取消对问题的点赞
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/QuestionId'
+      responses:
+        '200':
+          description: 取消点赞成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/answers/{id}/like:
+    post:
+      tags: [Votes]
+      summary: 点赞回答
+      description: 当前登录用户给回答点赞
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/AnswerId'
+      responses:
+        '200':
+          description: 点赞成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 已点过赞
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags: [Votes]
+      summary: 取消回答点赞
+      description: 当前登录用户取消对回答的点赞
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/AnswerId'
+      responses:
+        '200':
+          description: 取消点赞成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    QuestionId:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: 问题 ID
+    QuestionIdForAnswer:
+      in: path
+      name: questionId
+      required: true
+      schema:
+        type: integer
+      description: 问题 ID
+    AnswerId:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: 回答 ID
+
+  responses:
+    BadRequest:
+      description: 参数错误
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: 未登录或 token 无效
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Forbidden:
+      description: 无权限操作
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: 资源不存在
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+  schemas:
+    BaseSuccess:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: 操作成功
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        data:
+          nullable: true
+          example: null
+        message:
+          type: string
+          example: 参数错误
+
+    HealthResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            status:
+              type: string
+              example: ok
+        message:
+          type: string
+          example: 服务运行正常
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        username:
+          type: string
+          example: testuser
+        email:
+          type: string
+          example: test@example.com
+        avatar:
+          type: string
+          nullable: true
+          example: null
+        points:
+          type: integer
+          example: 0
+        createdAt:
+          type: string
+          format: date-time
+          example: '2026-03-13T10:00:00.000Z'
+
+    Question:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: Vue 3 如何封装 composable？
+        content:
+          type: string
+          example: 希望结合实际项目说明。
+        tags:
+          type: array
+          items:
+            type: string
+          example: [Vue, Composition API]
+        cover:
+          type: string
+          nullable: true
+          example: null
+        authorId:
+          type: integer
+          example: 1
+        authorName:
+          type: string
+          example: testuser
+        views:
+          type: integer
+          example: 10
+        answerCount:
+          type: integer
+          example: 2
+        voteCount:
+          type: integer
+          example: 3
+        isSolved:
+          type: boolean
+          example: false
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    Answer:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        questionId:
+          type: integer
+          example: 1
+        content:
+          type: string
+          example: 可以使用 MaybeRefOrGetter + toValue 统一处理。
+        authorId:
+          type: integer
+          example: 2
+        authorName:
+          type: string
+          example: answer_user
+        voteCount:
+          type: integer
+          example: 5
+        isAccepted:
+          type: boolean
+          example: false
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+          example: 1
+        pageSize:
+          type: integer
+          example: 10
+        total:
+          type: integer
+          example: 1
+
+    RegisterRequest:
+      type: object
+      required: [username, email, password]
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 20
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+
+    CreateQuestionRequest:
+      type: object
+      required: [title, content]
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        content:
+          type: string
+        tags:
+          type: array
+          maxItems: 5
+          items:
+            type: string
+        cover:
+          type: string
+          nullable: true
+
+    UpdateQuestionRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        content:
+          type: string
+        tags:
+          type: array
+          maxItems: 5
+          items:
+            type: string
+        cover:
+          type: string
+          nullable: true
+
+    CreateAnswerRequest:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+
+    RegisterResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 1
+        message:
+          type: string
+          example: 注册成功
+
+    LoginResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            token:
+              type: string
+              example: jwt_token_here
+            user:
+              $ref: '#/components/schemas/User'
+        message:
+          type: string
+          example: 登录成功
+
+    CreateIdResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 1
+        message:
+          type: string
+          example: 创建成功
+
+    DeleteResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          nullable: true
+          example: null
+        message:
+          type: string
+          example: 操作成功
+
+    QuestionListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            list:
+              type: array
+              items:
+                $ref: '#/components/schemas/Question'
+            pagination:
+              $ref: '#/components/schemas/Pagination'
+        message:
+          type: string
+          example: 获取问题列表成功
+
+    QuestionDetailResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          $ref: '#/components/schemas/Question'
+        message:
+          type: string
+          example: 获取问题详情成功
+
+    AnswerListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Answer'
+        message:
+          type: string
+          example: 获取回答列表成功
+
+    AnswerDetailResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          $ref: '#/components/schemas/Answer'
+        message:
+          type: string
+          example: 获取回答详情成功

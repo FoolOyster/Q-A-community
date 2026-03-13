@@ -1,0 +1,349 @@
+# Apifox 测试清单
+
+本文档用于在 `Apifox` 中快速建立测试请求集合，建议按顺序执行。
+
+## 1. 环境变量
+
+在 `Apifox` 中新建环境，建议配置以下变量：
+
+| 变量名 | 示例值 | 说明 |
+| --- | --- | --- |
+| `baseUrl` | `http://localhost:3000` | 接口服务地址 |
+| `token` | `{{登录后自动赋值}}` | JWT token |
+| `questionId` | `1` | 问题 ID |
+| `answerId` | `1` | 回答 ID |
+
+## 2. 公共请求头
+
+需要登录的接口统一加上：
+
+```http
+Authorization: Bearer {{token}}
+Content-Type: application/json
+```
+
+## 3. 接口分组建议
+
+建议在 `Apifox` 中按以下分组创建：
+
+- 健康检查
+- 用户认证
+- 问题管理
+- 回答管理
+- 点赞管理
+
+## 4. 测试顺序
+
+## 4.1 健康检查
+
+### 1）服务状态
+
+- 名称：`服务状态`
+- 方法：`GET`
+- 地址：`{{baseUrl}}/api/health`
+- 预期结果：
+  - `success = true`
+  - `data.status = "ok"`
+
+## 4.2 用户认证
+
+### 2）用户注册
+
+- 名称：`用户注册`
+- 方法：`POST`
+- 地址：`{{baseUrl}}/api/auth/register`
+- Body：
+
+```json
+{
+  "username": "testuser01",
+  "email": "testuser01@example.com",
+  "password": "123456"
+}
+```
+
+- 断言建议：
+  - 状态码为 `201`
+  - `success = true`
+  - `data.id` 存在
+
+### 3）用户登录
+
+- 名称：`用户登录`
+- 方法：`POST`
+- 地址：`{{baseUrl}}/api/auth/login`
+- Body：
+
+```json
+{
+  "username": "testuser01",
+  "password": "123456"
+}
+```
+
+- 断言建议：
+  - 状态码为 `200`
+  - `success = true`
+  - `data.token` 存在
+
+- 登录后操作：
+  - 将 `data.token` 保存到环境变量 `token`
+
+## 4.3 问题管理
+
+### 4）创建问题
+
+- 名称：`创建问题`
+- 方法：`POST`
+- 地址：`{{baseUrl}}/api/questions`
+- 请求头：
+
+```http
+Authorization: Bearer {{token}}
+```
+
+- Body：
+
+```json
+{
+  "title": "这是一个测试问题",
+  "content": "用于测试问题创建接口。",
+  "tags": ["Node.js", "Express"],
+  "cover": null
+}
+```
+
+- 断言建议：
+  - 状态码为 `201`
+  - `success = true`
+  - `data.id` 存在
+
+- 创建后操作：
+  - 将 `data.id` 保存到环境变量 `questionId`
+
+### 5）获取问题列表
+
+- 名称：`获取问题列表`
+- 方法：`GET`
+- 地址：`{{baseUrl}}/api/questions?page=1&pageSize=10&sortBy=latest`
+- 断言建议：
+  - 状态码为 `200`
+  - `success = true`
+  - `data.list` 为数组
+
+### 6）获取问题详情
+
+- 名称：`获取问题详情`
+- 方法：`GET`
+- 地址：`{{baseUrl}}/api/questions/{{questionId}}`
+- 断言建议：
+  - 状态码为 `200`
+  - `data.id = {{questionId}}`
+
+### 7）更新问题
+
+- 名称：`更新问题`
+- 方法：`PUT`
+- 地址：`{{baseUrl}}/api/questions/{{questionId}}`
+- 请求头：
+
+```http
+Authorization: Bearer {{token}}
+```
+
+- Body：
+
+```json
+{
+  "title": "这是更新后的测试问题标题",
+  "content": "这是更新后的问题内容",
+  "tags": ["Node.js", "API"],
+  "cover": null
+}
+```
+
+- 断言建议：
+  - 状态码为 `200`
+  - `success = true`
+
+## 4.4 回答管理
+
+### 8）创建回答
+
+- 名称：`创建回答`
+- 方法：`POST`
+- 地址：`{{baseUrl}}/api/questions/{{questionId}}/answers`
+- 请求头：
+
+```http
+Authorization: Bearer {{token}}
+```
+
+- Body：
+
+```json
+{
+  "content": "这是一个测试回答。"
+}
+```
+
+- 断言建议：
+  - 状态码为 `201`
+  - `success = true`
+  - `data.id` 存在
+
+- 创建后操作：
+  - 将 `data.id` 保存到环境变量 `answerId`
+
+### 9）获取回答列表
+
+- 名称：`获取回答列表`
+- 方法：`GET`
+- 地址：`{{baseUrl}}/api/questions/{{questionId}}/answers?sortBy=latest`
+- 断言建议：
+  - 状态码为 `200`
+  - `success = true`
+  - `data` 为数组
+
+### 10）获取回答详情
+
+- 名称：`获取回答详情`
+- 方法：`GET`
+- 地址：`{{baseUrl}}/api/answers/{{answerId}}`
+- 断言建议：
+  - 状态码为 `200`
+  - `data.id = {{answerId}}`
+
+## 4.5 点赞管理
+
+### 11）点赞问题
+
+- 名称：`点赞问题`
+- 方法：`POST`
+- 地址：`{{baseUrl}}/api/questions/{{questionId}}/like`
+- 请求头：
+
+```http
+Authorization: Bearer {{token}}
+```
+
+- 断言建议：
+  - 状态码为 `200`
+  - `success = true`
+  - `message = "点赞成功"`
+
+### 12）取消问题点赞
+
+- 名称：`取消问题点赞`
+- 方法：`DELETE`
+- 地址：`{{baseUrl}}/api/questions/{{questionId}}/like`
+- 请求头：
+
+```http
+Authorization: Bearer {{token}}
+```
+
+- 断言建议：
+  - 状态码为 `200`
+  - `success = true`
+  - `message = "取消点赞成功"`
+
+### 13）点赞回答
+
+- 名称：`点赞回答`
+- 方法：`POST`
+- 地址：`{{baseUrl}}/api/answers/{{answerId}}/like`
+- 请求头：
+
+```http
+Authorization: Bearer {{token}}
+```
+
+- 断言建议：
+  - 状态码为 `200`
+  - `success = true`
+  - `message = "点赞成功"`
+
+### 14）取消回答点赞
+
+- 名称：`取消回答点赞`
+- 方法：`DELETE`
+- 地址：`{{baseUrl}}/api/answers/{{answerId}}/like`
+- 请求头：
+
+```http
+Authorization: Bearer {{token}}
+```
+
+- 断言建议：
+  - 状态码为 `200`
+  - `success = true`
+  - `message = "取消点赞成功"`
+
+## 4.6 清理数据
+
+### 15）删除回答
+
+- 名称：`删除回答`
+- 方法：`DELETE`
+- 地址：`{{baseUrl}}/api/answers/{{answerId}}`
+- 请求头：
+
+```http
+Authorization: Bearer {{token}}
+```
+
+- 断言建议：
+  - 状态码为 `200`
+  - `message = "回答删除成功"`
+
+### 16）删除问题
+
+- 名称：`删除问题`
+- 方法：`DELETE`
+- 地址：`{{baseUrl}}/api/questions/{{questionId}}`
+- 请求头：
+
+```http
+Authorization: Bearer {{token}}
+```
+
+- 断言建议：
+  - 状态码为 `200`
+  - `message = "问题删除成功"`
+
+## 5. 异常测试建议
+
+建议在 `Apifox` 里再补一组异常用例：
+
+- 注册重复用户名
+- 登录错误密码
+- 未登录创建问题
+- 非作者更新问题
+- 非作者删除问题
+- 重复点赞问题
+- 取消不存在的点赞
+- 查询不存在的问题详情
+- 查询不存在的回答详情
+
+## 6. 导入建议
+
+### 6.1 导入 OpenAPI
+
+你可以直接将 `openapi.yaml` 导入 `Apifox`：
+
+- Apifox
+- 导入项目
+- 选择 `OpenAPI/Swagger`
+- 导入文件：`openapi.yaml`
+
+### 6.2 再补环境变量
+
+导入后建议手动设置：
+
+- `baseUrl`
+- `token`
+- `questionId`
+- `answerId`
+
+这样后续联调会更顺手。

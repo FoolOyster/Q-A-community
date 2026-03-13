@@ -1,0 +1,67 @@
+CREATE DATABASE IF NOT EXISTS `qa_community`
+  DEFAULT CHARACTER SET utf8mb4
+  DEFAULT COLLATE utf8mb4_unicode_ci;
+
+USE `qa_community`;
+
+CREATE TABLE IF NOT EXISTS `users` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '用户ID',
+  `username` VARCHAR(50) NOT NULL COMMENT '用户名',
+  `email` VARCHAR(100) NOT NULL COMMENT '邮箱',
+  `password` VARCHAR(255) NOT NULL COMMENT '密码哈希',
+  `avatar` VARCHAR(255) DEFAULT NULL COMMENT '头像地址',
+  `points` INT NOT NULL DEFAULT 0 COMMENT '积分',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_users_username` (`username`),
+  UNIQUE KEY `uk_users_email` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户表';
+
+CREATE TABLE IF NOT EXISTS `questions` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '问题ID',
+  `title` VARCHAR(200) NOT NULL COMMENT '标题',
+  `content` TEXT NOT NULL COMMENT '问题内容（Markdown）',
+  `tags` JSON DEFAULT NULL COMMENT '标签JSON数组',
+  `cover` VARCHAR(255) DEFAULT NULL COMMENT '封面图地址',
+  `author_id` BIGINT UNSIGNED NOT NULL COMMENT '提问者ID',
+  `views` INT NOT NULL DEFAULT 0 COMMENT '浏览次数',
+  `answer_count` INT NOT NULL DEFAULT 0 COMMENT '回答数量',
+  `votes` INT NOT NULL DEFAULT 0 COMMENT '点赞数',
+  `is_solved` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否已解决',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_questions_author_id` (`author_id`),
+  KEY `idx_questions_created_at` (`created_at`),
+  KEY `idx_questions_is_solved` (`is_solved`),
+  CONSTRAINT `fk_questions_author_id` FOREIGN KEY (`author_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='问题表';
+
+CREATE TABLE IF NOT EXISTS `answers` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '回答ID',
+  `content` TEXT NOT NULL COMMENT '回答内容（Markdown）',
+  `question_id` BIGINT UNSIGNED NOT NULL COMMENT '问题ID',
+  `author_id` BIGINT UNSIGNED NOT NULL COMMENT '回答者ID',
+  `votes` INT NOT NULL DEFAULT 0 COMMENT '点赞数',
+  `is_accepted` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否被采纳',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_answers_question_id` (`question_id`),
+  KEY `idx_answers_author_id` (`author_id`),
+  KEY `idx_answers_is_accepted` (`is_accepted`),
+  CONSTRAINT `fk_answers_question_id` FOREIGN KEY (`question_id`) REFERENCES `questions` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_answers_author_id` FOREIGN KEY (`author_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='回答表';
+
+CREATE TABLE IF NOT EXISTS `votes` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '点赞ID',
+  `user_id` BIGINT UNSIGNED NOT NULL COMMENT '点赞用户ID',
+  `target_type` ENUM('question', 'answer') NOT NULL COMMENT '点赞目标类型',
+  `target_id` BIGINT UNSIGNED NOT NULL COMMENT '点赞目标ID',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_votes_user_target` (`user_id`, `target_type`, `target_id`),
+  KEY `idx_votes_target` (`target_type`, `target_id`),
+  CONSTRAINT `fk_votes_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='点赞表';

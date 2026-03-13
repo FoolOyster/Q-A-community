@@ -365,12 +365,12 @@ Authorization: Bearer {{token}}
 
 ### 6.1 导入 OpenAPI
 
-你可以直接将 `openapi.yaml` 导入 `Apifox`：
+你可以直接将 `backend/openapi.yaml` 导入 `Apifox`：
 
 - Apifox
 - 导入项目
 - 选择 `OpenAPI/Swagger`
-- 导入文件：`openapi.yaml`
+- 导入文件：`backend/openapi.yaml`
 
 ### 6.2 再补环境变量
 
@@ -437,4 +437,4 @@ Authorization: Bearer {{token}}
 
 建议在本地数据库初始化后执行一次：
 
-- `npm.cmd run optimize-db`
+- 进入 `backend/` 目录后执行：`npm.cmd run optimize-db`

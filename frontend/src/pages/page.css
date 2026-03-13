@@ -171,6 +171,135 @@
   color: #64748b;
 }
 
+.question-detail {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.question-detail__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.question-detail__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.question-detail__tag {
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 0.875rem;
+}
+
+.question-detail__actions,
+.question-detail__answer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.question-detail__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 0.85rem;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+}
+
+.question-detail__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.question-detail__button--ghost {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.question-detail__button--danger {
+  background: #dc2626;
+}
+
+.question-detail__cover {
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+  border-radius: 1rem;
+}
+
+.question-detail__cover img {
+  width: 100%;
+  max-height: 420px;
+  object-fit: cover;
+}
+
+.question-detail__section-title {
+  margin: 0 0 1rem;
+  color: #0f172a;
+  font-size: 1.35rem;
+}
+
+.question-detail__textarea {
+  width: 100%;
+  min-height: 180px;
+  padding: 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 1rem;
+  resize: vertical;
+}
+
+.question-detail__login-tip {
+  color: #64748b;
+}
+
+.question-detail__answers-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.question-detail__answers {
+  display: grid;
+  gap: 1rem;
+}
+
+.question-detail__answer {
+  padding: 1.25rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.question-detail__answer.is-accepted {
+  border-color: #86efac;
+  background: #f0fdf4;
+}
+
+.question-detail__answer-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  color: #64748b;
+}
+
+.question-detail__accepted-badge {
+  color: #15803d;
+  font-weight: 700;
+}
+
 @media (max-width: 720px) {
   .home-page__header {
     flex-direction: column;
@@ -182,5 +311,12 @@
 
   .home-page__pagination {
     justify-content: space-between;
+  }
+
+  .question-detail__header,
+  .question-detail__answer-meta,
+  .question-detail__answers-header {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

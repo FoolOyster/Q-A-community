@@ -397,3 +397,44 @@ Authorization: Bearer {{token}}
 | 取消问题点赞 | 问题作者 `-5` |
 | 点赞回答 | 回答作者 `+10` |
 | 取消回答点赞 | 回答作者 `-10` |
+
+## 8. 个人中心接口测试
+
+### 8.1 获取个人中心信息
+
+- 名称：`获取个人中心信息`
+- 方法：`GET`
+- 地址：`{{baseUrl}}/api/me/profile`
+- 请求头：
+
+```http
+Authorization: Bearer {{token}}
+```
+
+### 8.2 获取个人问题列表
+
+- 名称：`获取个人问题列表`
+- 方法：`GET`
+- 地址：`{{baseUrl}}/api/me/questions?page=1&pageSize=10&sortBy=latest`
+- 请求头：
+
+```http
+Authorization: Bearer {{token}}
+```
+
+### 8.3 获取个人回答列表
+
+- 名称：`获取个人回答列表`
+- 方法：`GET`
+- 地址：`{{baseUrl}}/api/me/answers?page=1&pageSize=10&sortBy=latest`
+- 请求头：
+
+```http
+Authorization: Bearer {{token}}
+```
+
+## 9. 数据库性能优化
+
+建议在本地数据库初始化后执行一次：
+
+- `npm.cmd run optimize-db`

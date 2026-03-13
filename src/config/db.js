@@ -10,7 +10,12 @@ const pool = mysql.createPool({
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'qa_community',
   waitForConnections: true,
-  connectionLimit: 10,
+  connectionLimit: Number(process.env.DB_CONNECTION_LIMIT || 20),
+  maxIdle: Number(process.env.DB_MAX_IDLE || 10),
+  idleTimeout: Number(process.env.DB_IDLE_TIMEOUT || 60000),
+  enableKeepAlive: true,
+  keepAliveInitialDelay: 0,
+  connectTimeout: Number(process.env.DB_CONNECT_TIMEOUT || 10000),
   queueLimit: 0,
 });
 

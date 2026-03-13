@@ -1,0 +1,19 @@
+USE `qa_community`;
+
+CREATE INDEX `idx_questions_author_created_at`
+ON `questions` (`author_id`, `created_at`);
+
+CREATE INDEX `idx_questions_author_solved_created_at`
+ON `questions` (`author_id`, `is_solved`, `created_at`);
+
+CREATE INDEX `idx_answers_question_created_at`
+ON `answers` (`question_id`, `created_at`);
+
+CREATE INDEX `idx_answers_question_accepted_created_at`
+ON `answers` (`question_id`, `is_accepted`, `created_at`);
+
+CREATE INDEX `idx_answers_author_created_at`
+ON `answers` (`author_id`, `created_at`);
+
+CREATE INDEX `idx_votes_user_created_at`
+ON `votes` (`user_id`, `created_at`);

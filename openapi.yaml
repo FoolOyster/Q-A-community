@@ -11,6 +11,8 @@ tags:
     description: 健康检查
   - name: Auth
     description: 用户认证
+  - name: Users
+    description: 个人中心
   - name: Questions
     description: 问题接口
   - name: Answers
@@ -78,6 +80,97 @@ paths:
                 $ref: '#/components/schemas/LoginResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/me/profile:
+    get:
+      tags: [Users]
+      summary: 获取个人中心信息
+      description: 获取当前登录用户的资料、积分和统计信息
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyProfileResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/me/questions:
+    get:
+      tags: [Users]
+      summary: 获取个人问题列表
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 10
+            maximum: 50
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [all, solved, unsolved]
+            default: all
+        - in: query
+          name: sortBy
+          schema:
+            type: string
+            enum: [latest, hot, unanswered]
+            default: latest
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/me/answers:
+    get:
+      tags: [Users]
+      summary: 获取个人回答列表
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 10
+            maximum: 50
+        - in: query
+          name: sortBy
+          schema:
+            type: string
+            enum: [latest, hot, acceptedFirst]
+            default: latest
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnswerListResponse'
         '401':
           $ref: '#/components/responses/Unauthorized'
 
@@ -597,6 +690,31 @@ components:
           format: date-time
           example: '2026-03-13T10:00:00.000Z'
 
+    UserStats:
+      type: object
+      properties:
+        questionCount:
+          type: integer
+          example: 3
+        answerCount:
+          type: integer
+          example: 6
+        questionLikeCount:
+          type: integer
+          example: 12
+        answerLikeCount:
+          type: integer
+          example: 30
+        totalLikeCount:
+          type: integer
+          example: 42
+        questionViewCount:
+          type: integer
+          example: 180
+        acceptedAnswerCount:
+          type: integer
+          example: 2
+
     Question:
       type: object
       properties:
@@ -652,6 +770,10 @@ components:
         questionId:
           type: integer
           example: 1
+        questionTitle:
+          type: string
+          nullable: true
+          example: 这是一个测试问题
         content:
           type: string
           example: 可以使用 MaybeRefOrGetter + toValue 统一处理。
@@ -786,6 +908,23 @@ components:
         message:
           type: string
           example: 登录成功
+
+    MyProfileResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          allOf:
+            - $ref: '#/components/schemas/User'
+            - type: object
+              properties:
+                stats:
+                  $ref: '#/components/schemas/UserStats'
+        message:
+          type: string
+          example: 获取个人中心信息成功
 
     CreateIdResponse:
       type: object

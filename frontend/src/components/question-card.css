@@ -7,7 +7,7 @@
   border: 1px solid var(--color-border);
   border-radius: 1.35rem;
   background: rgba(255, 255, 255, 0.82);
-  box-shadow: 0 16px 40px rgba(76, 29, 149, 0.08);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.06);
   backdrop-filter: blur(14px);
   cursor: pointer;
   transition:
@@ -18,9 +18,9 @@
 }
 
 .question-card:hover {
-  border-color: rgba(124, 58, 237, 0.24);
+  border-color: rgba(37, 99, 235, 0.22);
   background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 26px 54px rgba(76, 29, 149, 0.12);
+  box-shadow: 0 26px 54px rgba(15, 23, 42, 0.1);
   transform: translateY(-4px);
 }
 
@@ -28,7 +28,7 @@
   position: relative;
   overflow: hidden;
   border-radius: 1rem;
-  background: linear-gradient(135deg, rgba(167, 139, 250, 0.18), rgba(34, 197, 94, 0.1));
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(125, 211, 252, 0.18));
 }
 
 .question-card__cover::after {
@@ -59,7 +59,7 @@
   aspect-ratio: 16 / 10;
   color: var(--color-text-muted);
   font-weight: 600;
-  background: linear-gradient(135deg, rgba(167, 139, 250, 0.22), rgba(34, 197, 94, 0.12));
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(125, 211, 252, 0.18));
 }
 
 .question-card__content {
@@ -87,14 +87,14 @@
 }
 
 .question-card__status.is-solved {
-  background: rgba(34, 197, 94, 0.12);
-  color: #15803d;
+  background: rgba(14, 165, 233, 0.12);
+  color: #0369a1;
 }
 
 .question-card__title {
   margin: 0;
   font-family: 'Poppins', 'Open Sans', sans-serif;
-  color: #1f1147;
+  color: #0f172a;
   font-size: 1.35rem;
   line-height: 1.45;
   letter-spacing: -0.02em;
@@ -117,7 +117,7 @@
 .question-card__tag {
   padding: 0.38rem 0.75rem;
   border-radius: 999px;
-  background: rgba(124, 58, 237, 0.08);
+  background: rgba(37, 99, 235, 0.08);
   color: var(--color-primary-strong);
   font-size: 0.875rem;
   font-weight: 600;

@@ -149,7 +149,30 @@ export function HomePage() {
 
       {error ? <div className="auth-form__error">{error}</div> : null}
 
-      {isLoading ? <div className="home-page__empty">问题加载中...</div> : null}
+      {isLoading ? (
+        <div className="skeleton-grid" aria-hidden="true">
+          {Array.from({ length: 3 }).map((_, index) => (
+            <div key={index} className="home-page__skeleton-card">
+              <div className="skeleton skeleton--image" />
+              <div className="home-page__skeleton-content">
+                <div className="question-detail__skeleton-meta">
+                  <div className="skeleton skeleton--badge" />
+                  <div className="skeleton skeleton--line" style={{ width: '6rem' }} />
+                  <div className="skeleton skeleton--line" style={{ width: '8rem' }} />
+                </div>
+                <div className="skeleton skeleton--title" />
+                <div className="skeleton skeleton--line" style={{ width: '88%' }} />
+                <div className="skeleton skeleton--line" style={{ width: '72%' }} />
+                <div className="question-detail__skeleton-meta">
+                  <div className="skeleton skeleton--badge" />
+                  <div className="skeleton skeleton--badge" />
+                  <div className="skeleton skeleton--badge" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : null}
 
       {!isLoading && questions.length === 0 ? (
         <div className="home-page__empty">暂无符合条件的问题，试试切换分类或搜索关键字。</div>

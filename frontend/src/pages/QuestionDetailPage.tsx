@@ -210,7 +210,49 @@ export function QuestionDetailPage() {
   }
 
   if (isLoading) {
-    return <section className="page-card">问题详情加载中...</section>
+    return (
+      <section className="question-detail" aria-hidden="true">
+        <article className="page-card">
+          <div className="question-detail__skeleton-meta">
+            <div className="skeleton skeleton--badge" />
+            <div className="skeleton skeleton--badge" />
+          </div>
+          <div className="skeleton skeleton--title" />
+          <div className="question-detail__skeleton-body" style={{ marginTop: '1.5rem' }}>
+            <div className="skeleton skeleton--line" style={{ width: '45%' }} />
+            <div className="skeleton skeleton--image" />
+            <div className="skeleton skeleton--line" style={{ width: '92%' }} />
+            <div className="skeleton skeleton--line" style={{ width: '86%' }} />
+            <div className="skeleton skeleton--line" style={{ width: '78%' }} />
+          </div>
+        </article>
+        <section className="page-card">
+          <div className="skeleton skeleton--line" style={{ width: '10rem', marginBottom: '1rem' }} />
+          <div className="skeleton" style={{ minHeight: '12rem', borderRadius: '1rem' }} />
+        </section>
+        <section className="page-card">
+          <div className="question-detail__answers-header">
+            <div className="skeleton skeleton--line" style={{ width: '8rem' }} />
+            <div className="skeleton skeleton--line" style={{ width: '6rem' }} />
+          </div>
+          <div className="skeleton-grid">
+            {Array.from({ length: 2 }).map((_, index) => (
+              <div key={index} className="question-detail__answer">
+                <div className="question-detail__skeleton-meta">
+                  <div className="skeleton skeleton--line" style={{ width: '9rem' }} />
+                  <div className="skeleton skeleton--badge" />
+                </div>
+                <div className="question-detail__skeleton-body">
+                  <div className="skeleton skeleton--line" style={{ width: '96%' }} />
+                  <div className="skeleton skeleton--line" style={{ width: '84%' }} />
+                  <div className="skeleton skeleton--line" style={{ width: '74%' }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </section>
+    )
   }
 
   if (error && !question) {

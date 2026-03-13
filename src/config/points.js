@@ -1,0 +1,11 @@
+const POINT_RULES = {
+  CREATE_QUESTION: -5,
+  CREATE_ANSWER: 10,
+  ACCEPT_ANSWER: 30,
+  LIKE_QUESTION: 5,
+  LIKE_ANSWER: 10,
+};
+
+module.exports = {
+  POINT_RULES,
+};

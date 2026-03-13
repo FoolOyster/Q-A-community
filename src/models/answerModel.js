@@ -1,4 +1,6 @@
 const { pool } = require('../config/db');
+const { POINT_RULES } = require('../config/points');
+const { adjustUserPoints } = require('./userModel');
 
 function formatAnswerRow(row) {
   if (!row) {
@@ -54,6 +56,7 @@ async function createAnswer(answer) {
       'UPDATE questions SET answer_count = answer_count + 1 WHERE id = ?',
       [answer.questionId]
     );
+    await adjustUserPoints(connection, answer.authorId, POINT_RULES.CREATE_ANSWER);
 
     await connection.commit();
     return result.insertId;
@@ -147,7 +150,7 @@ async function acceptAnswer(answerId) {
     await connection.beginTransaction();
 
     const [answerRows] = await connection.execute(
-      'SELECT id, question_id, is_accepted FROM answers WHERE id = ? LIMIT 1',
+      'SELECT id, question_id, author_id, is_accepted FROM answers WHERE id = ? LIMIT 1',
       [answerId]
     );
 
@@ -160,6 +163,9 @@ async function acceptAnswer(answerId) {
 
     await connection.execute('UPDATE answers SET is_accepted = 1 WHERE id = ?', [answerId]);
     await connection.execute('UPDATE questions SET is_solved = 1 WHERE id = ?', [answer.question_id]);
+    if (Number(answer.is_accepted) === 0) {
+      await adjustUserPoints(connection, answer.author_id, POINT_RULES.ACCEPT_ANSWER);
+    }
 
     await connection.commit();
     return true;
@@ -178,7 +184,7 @@ async function unacceptAnswer(answerId) {
     await connection.beginTransaction();
 
     const [answerRows] = await connection.execute(
-      'SELECT id, question_id FROM answers WHERE id = ? LIMIT 1',
+      'SELECT id, question_id, author_id, is_accepted FROM answers WHERE id = ? LIMIT 1',
       [answerId]
     );
 
@@ -190,6 +196,9 @@ async function unacceptAnswer(answerId) {
     }
 
     await connection.execute('UPDATE answers SET is_accepted = 0 WHERE id = ?', [answerId]);
+    if (Number(answer.is_accepted) === 1) {
+      await adjustUserPoints(connection, answer.author_id, -POINT_RULES.ACCEPT_ANSWER);
+    }
     await syncQuestionSolvedStatus(connection, answer.question_id);
 
     await connection.commit();
@@ -216,6 +225,9 @@ async function deleteAnswer(answer) {
     const [result] = await connection.execute('DELETE FROM answers WHERE id = ?', [answer.id]);
 
     if (result.affectedRows > 0) {
+      if (answer.isAccepted) {
+        await adjustUserPoints(connection, answer.authorId, -POINT_RULES.ACCEPT_ANSWER);
+      }
       await connection.execute(
         'UPDATE questions SET answer_count = IF(answer_count > 0, answer_count - 1, 0) WHERE id = ?',
         [answer.questionId]

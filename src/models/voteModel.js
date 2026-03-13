@@ -1,4 +1,6 @@
 const { pool } = require('../config/db');
+const { POINT_RULES } = require('../config/points');
+const { adjustUserPoints } = require('./userModel');
 
 async function findVote(userId, targetType, targetId) {
   const [rows] = await pool.execute(
@@ -29,15 +31,29 @@ async function createVote(userId, targetType, targetId) {
     );
 
     if (targetType === 'question') {
+      const [targetRows] = await connection.execute(
+        'SELECT author_id FROM questions WHERE id = ? LIMIT 1',
+        [targetId]
+      );
       await connection.execute(
         'UPDATE questions SET votes = votes + 1 WHERE id = ?',
         [targetId]
       );
+      if (targetRows[0]) {
+        await adjustUserPoints(connection, targetRows[0].author_id, POINT_RULES.LIKE_QUESTION);
+      }
     } else {
+      const [targetRows] = await connection.execute(
+        'SELECT author_id FROM answers WHERE id = ? LIMIT 1',
+        [targetId]
+      );
       await connection.execute(
         'UPDATE answers SET votes = votes + 1 WHERE id = ?',
         [targetId]
       );
+      if (targetRows[0]) {
+        await adjustUserPoints(connection, targetRows[0].author_id, POINT_RULES.LIKE_ANSWER);
+      }
     }
 
     await connection.commit();
@@ -66,15 +82,29 @@ async function removeVote(userId, targetType, targetId) {
 
     if (result.affectedRows > 0) {
       if (targetType === 'question') {
+        const [targetRows] = await connection.execute(
+          'SELECT author_id FROM questions WHERE id = ? LIMIT 1',
+          [targetId]
+        );
         await connection.execute(
           'UPDATE questions SET votes = IF(votes > 0, votes - 1, 0) WHERE id = ?',
           [targetId]
         );
+        if (targetRows[0]) {
+          await adjustUserPoints(connection, targetRows[0].author_id, -POINT_RULES.LIKE_QUESTION);
+        }
       } else {
+        const [targetRows] = await connection.execute(
+          'SELECT author_id FROM answers WHERE id = ? LIMIT 1',
+          [targetId]
+        );
         await connection.execute(
           'UPDATE answers SET votes = IF(votes > 0, votes - 1, 0) WHERE id = ?',
           [targetId]
         );
+        if (targetRows[0]) {
+          await adjustUserPoints(connection, targetRows[0].author_id, -POINT_RULES.LIKE_ANSWER);
+        }
       }
     }
 

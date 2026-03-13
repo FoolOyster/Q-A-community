@@ -1,4 +1,6 @@
 const { pool } = require('../config/db');
+const { POINT_RULES } = require('../config/points');
+const { adjustUserPoints } = require('./userModel');
 
 function formatQuestionRow(row) {
   if (!row) {
@@ -38,15 +40,29 @@ function formatQuestionRow(row) {
 
 async function createQuestion(question) {
   const { title, content, tags, cover, authorId } = question;
-  const [result] = await pool.execute(
-    `
-      INSERT INTO questions (title, content, tags, cover, author_id)
-      VALUES (?, ?, ?, ?, ?)
-    `,
-    [title, content, JSON.stringify(tags || []), cover || null, authorId]
-  );
+  const connection = await pool.getConnection();
 
-  return result.insertId;
+  try {
+    await connection.beginTransaction();
+
+    const [result] = await connection.execute(
+      `
+        INSERT INTO questions (title, content, tags, cover, author_id)
+        VALUES (?, ?, ?, ?, ?)
+      `,
+      [title, content, JSON.stringify(tags || []), cover || null, authorId]
+    );
+
+    await adjustUserPoints(connection, authorId, POINT_RULES.CREATE_QUESTION);
+
+    await connection.commit();
+    return result.insertId;
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
 }
 
 async function getQuestionById(questionId) {

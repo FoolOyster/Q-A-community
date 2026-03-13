@@ -38,9 +38,14 @@ async function findUserById(userId) {
   return rows[0] || null;
 }
 
+async function adjustUserPoints(executor, userId, delta) {
+  await executor.execute('UPDATE users SET points = points + ? WHERE id = ?', [delta, userId]);
+}
+
 module.exports = {
   findUserByUsername,
   findUserByEmail,
   createUser,
   findUserById,
+  adjustUserPoints,
 };

@@ -1,0 +1,80 @@
+import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
+
+// 页面组件
+import HomePage from '../pages/HomePage';
+import QuestionDetailPage from '../pages/QuestionDetailPage';
+import AskQuestionPage from '../pages/AskQuestionPage';
+import ProfilePage from '../pages/ProfilePage';
+import LoginPage from '../pages/LoginPage';
+import RegisterPage from '../pages/RegisterPage';
+import NotFoundPage from '../pages/NotFoundPage';
+
+// 受保护路由组件
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const { isAuthenticated } = useAuth();
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <>{children}</>;
+}
+
+// 仅公开路由组件（已登录用户不能访问）
+function PublicOnlyRoute({ children }: { children: React.ReactNode }) {
+  const { isAuthenticated } = useAuth();
+
+  if (isAuthenticated) {
+    return <Navigate to="/" replace />;
+  }
+
+  return <>{children}</>;
+}
+
+export const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <HomePage />,
+  },
+  {
+    path: '/questions/:questionId',
+    element: <QuestionDetailPage />,
+  },
+  {
+    path: '/questions/ask',
+    element: (
+      <ProtectedRoute>
+        <AskQuestionPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: '/profile',
+    element: (
+      <ProtectedRoute>
+        <ProfilePage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: '/login',
+    element: (
+      <PublicOnlyRoute>
+        <LoginPage />
+      </PublicOnlyRoute>
+    ),
+  },
+  {
+    path: '/register',
+    element: (
+      <PublicOnlyRoute>
+        <RegisterPage />
+      </PublicOnlyRoute>
+    ),
+  },
+  {
+    path: '*',
+    element: <NotFoundPage />,
+  },
+]);

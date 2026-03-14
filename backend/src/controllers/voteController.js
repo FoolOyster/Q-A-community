@@ -1,6 +1,6 @@
 const { getQuestionById } = require('../models/questionModel');
 const { getAnswerById } = require('../models/answerModel');
-const { findVote, createVote, removeVote } = require('../models/voteModel');
+const { findVote, createVote, removeVote, getVoteSummary } = require('../models/voteModel');
 
 async function likeQuestionHandler(req, res, next) {
   try {
@@ -36,10 +36,16 @@ async function likeQuestionHandler(req, res, next) {
     }
 
     await createVote(userId, 'question', questionId);
+    const voteSummary = await getVoteSummary('question', questionId, userId);
 
     return res.json({
       success: true,
-      data: null,
+      data: {
+        targetId: questionId,
+        targetType: 'question',
+        isLiked: voteSummary?.isLiked ?? true,
+        voteCount: voteSummary?.voteCount ?? question.voteCount + 1,
+      },
       message: '点赞成功',
     });
   } catch (error) {
@@ -71,10 +77,16 @@ async function unlikeQuestionHandler(req, res, next) {
     }
 
     await removeVote(userId, 'question', questionId);
+    const voteSummary = await getVoteSummary('question', questionId, userId);
 
     return res.json({
       success: true,
-      data: null,
+      data: {
+        targetId: questionId,
+        targetType: 'question',
+        isLiked: voteSummary?.isLiked ?? false,
+        voteCount: voteSummary?.voteCount ?? 0,
+      },
       message: '取消点赞成功',
     });
   } catch (error) {
@@ -116,10 +128,16 @@ async function likeAnswerHandler(req, res, next) {
     }
 
     await createVote(userId, 'answer', answerId);
+    const voteSummary = await getVoteSummary('answer', answerId, userId);
 
     return res.json({
       success: true,
-      data: null,
+      data: {
+        targetId: answerId,
+        targetType: 'answer',
+        isLiked: voteSummary?.isLiked ?? true,
+        voteCount: voteSummary?.voteCount ?? answer.voteCount + 1,
+      },
       message: '点赞成功',
     });
   } catch (error) {
@@ -151,10 +169,16 @@ async function unlikeAnswerHandler(req, res, next) {
     }
 
     await removeVote(userId, 'answer', answerId);
+    const voteSummary = await getVoteSummary('answer', answerId, userId);
 
     return res.json({
       success: true,
-      data: null,
+      data: {
+        targetId: answerId,
+        targetType: 'answer',
+        isLiked: voteSummary?.isLiked ?? false,
+        voteCount: voteSummary?.voteCount ?? 0,
+      },
       message: '取消点赞成功',
     });
   } catch (error) {

@@ -1,5 +1,6 @@
 const express = require('express');
 const authMiddleware = require('../middleware/authMiddleware');
+const { optionalAuth } = require('../middleware/authMiddleware');
 const {
   getAnswerDetailHandler,
   acceptAnswerHandler,
@@ -13,7 +14,7 @@ const {
 
 const router = express.Router();
 
-router.get('/:id', getAnswerDetailHandler);
+router.get('/:id', optionalAuth, getAnswerDetailHandler);
 router.post('/:id/accept', authMiddleware, acceptAnswerHandler);
 router.delete('/:id/accept', authMiddleware, unacceptAnswerHandler);
 router.post('/:id/like', authMiddleware, likeAnswerHandler);

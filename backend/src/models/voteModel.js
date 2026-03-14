@@ -118,8 +118,61 @@ async function removeVote(userId, targetType, targetId) {
   }
 }
 
+async function getVoteSummary(targetType, targetId, userId = null) {
+  if (targetType === 'question') {
+    const [rows] = await pool.execute(
+      `
+        SELECT
+          votes,
+          ${userId ? `EXISTS(
+            SELECT 1 FROM votes
+            WHERE user_id = ? AND target_type = 'question' AND target_id = ?
+          )` : '0'} AS is_liked
+        FROM questions
+        WHERE id = ?
+        LIMIT 1
+      `,
+      userId ? [userId, targetId, targetId] : [targetId]
+    );
+
+    if (!rows[0]) {
+      return null;
+    }
+
+    return {
+      voteCount: Number(rows[0].votes || 0),
+      isLiked: Boolean(rows[0].is_liked),
+    };
+  }
+
+  const [rows] = await pool.execute(
+    `
+      SELECT
+        votes,
+        ${userId ? `EXISTS(
+          SELECT 1 FROM votes
+          WHERE user_id = ? AND target_type = 'answer' AND target_id = ?
+        )` : '0'} AS is_liked
+      FROM answers
+      WHERE id = ?
+      LIMIT 1
+    `,
+    userId ? [userId, targetId, targetId] : [targetId]
+  );
+
+  if (!rows[0]) {
+    return null;
+  }
+
+  return {
+    voteCount: Number(rows[0].votes || 0),
+    isLiked: Boolean(rows[0].is_liked),
+  };
+}
+
 module.exports = {
   findVote,
   createVote,
   removeVote,
+  getVoteSummary,
 };

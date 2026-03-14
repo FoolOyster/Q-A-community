@@ -129,7 +129,8 @@ async function getAnswerDetailHandler(req, res, next) {
       });
     }
 
-    const answer = await getAnswerById(answerId);
+    const userId = req.user ? req.user.id : null;
+    const answer = await getAnswerById(answerId, userId);
 
     if (!answer) {
       return res.status(404).json({
@@ -193,7 +194,12 @@ async function acceptAnswerHandler(req, res, next) {
 
     return res.json({
       success: true,
-      data: null,
+      data: {
+        answerId,
+        questionId: question.id,
+        isAccepted: true,
+        isSolved: true,
+      },
       message: '采纳回答成功',
     });
   } catch (error) {
@@ -242,10 +248,16 @@ async function unacceptAnswerHandler(req, res, next) {
     }
 
     await unacceptAnswer(answerId);
+    const updatedQuestion = await getQuestionById(question.id);
 
     return res.json({
       success: true,
-      data: null,
+      data: {
+        answerId,
+        questionId: question.id,
+        isAccepted: false,
+        isSolved: Boolean(updatedQuestion?.isSolved),
+      },
       message: '取消采纳回答成功',
     });
   } catch (error) {

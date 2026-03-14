@@ -135,7 +135,7 @@ async function listAnswersByQuestionId(questionId, options = {}) {
   };
 }
 
-async function getAnswerById(answerId) {
+async function getAnswerById(answerId, userId = null) {
   const [rows] = await pool.execute(
     `
       SELECT
@@ -147,13 +147,17 @@ async function getAnswerById(answerId) {
         a.votes,
         a.is_accepted,
         a.created_at,
-        a.updated_at
+        a.updated_at,
+        ${userId ? `EXISTS(
+          SELECT 1 FROM votes v
+          WHERE v.user_id = ? AND v.target_type = 'answer' AND v.target_id = a.id
+        ) AS is_liked` : '0 AS is_liked'}
       FROM answers a
       INNER JOIN users u ON a.author_id = u.id
       WHERE a.id = ?
       LIMIT 1
     `,
-    [answerId]
+    userId ? [userId, answerId] : [answerId]
   );
 
   return formatAnswerRow(rows[0]);

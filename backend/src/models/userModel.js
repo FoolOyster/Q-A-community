@@ -152,10 +152,10 @@ async function getUserProfileOverview(userId) {
     stats: {
       questionCount: row.question_count,
       answerCount: row.answer_count,
-      questionLikeCount: row.question_like_count,
-      answerLikeCount: row.answer_like_count,
-      totalLikeCount: row.question_like_count + row.answer_like_count,
-      questionViewCount: row.question_view_count,
+      questionLikeCount: Number(row.question_like_count),
+      answerLikeCount: Number(row.answer_like_count),
+      totalLikeCount: Number(row.question_like_count) + Number(row.answer_like_count),
+      questionViewCount: Number(row.question_view_count),
       acceptedAnswerCount: row.accepted_answer_count,
     },
   };

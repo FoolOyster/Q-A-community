@@ -182,6 +182,9 @@ function ProfilePage() {
           <div className="stat-content">
             <div className="stat-value">{profile.stats.totalLikeCount}</div>
             <div className="stat-label">获赞</div>
+            <div className="stat-breakdown">
+              问题 {profile.stats.questionLikeCount} · 回答 {profile.stats.answerLikeCount}
+            </div>
           </div>
         </div>
 

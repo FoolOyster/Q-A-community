@@ -9,6 +9,7 @@
 - ✅ 发布问题（支持 Markdown、标签、封面）
 - ✅ 回答问题（支持 Markdown）
 - ✅ 回答评论（纯文本，分页加载）
+- ✅ 站内通知（新回答通知、未读提醒、通知中心）
 - ✅ 点赞/取消点赞（问题和回答）
 - ✅ 采纳回答（支持多答案采纳）
 - ✅ 个人中心（统计数据、我的问题、我的回答）
@@ -165,6 +166,12 @@ npm run dev
 - `GET /api/me/questions` - 获取我的问题列表
 - `GET /api/me/answers` - 获取我的回答列表
 
+### 通知接口
+- `GET /api/me/notifications` - 获取我的通知列表
+- `GET /api/me/notifications/unread-count` - 获取未读通知数
+- `POST /api/notifications/:id/read` - 标记单条通知已读
+- `POST /api/me/notifications/read-all` - 全部通知已读
+
 详细接口文档请查看 [接口.md](./接口.md)
 
 ## 功能截图
@@ -197,6 +204,7 @@ npm run dev
 cd backend
 npm run migrate-cover  # 添加 cover 字段
 npm run migrate-comments # 添加评论表和评论计数
+npm run migrate-notifications # 添加通知表
 npm run optimize-db    # 优化数据库
 ```
 
@@ -211,7 +219,6 @@ npm run optimize-db    # 优化数据库
 
 ### 待改进功能
 - [ ] 文件上传（封面图、头像）
-- [ ] 评论功能
 - [ ] 搜索优化（全文搜索）
 - [ ] 缓存机制（Redis）
 - [ ] 单元测试和集成测试

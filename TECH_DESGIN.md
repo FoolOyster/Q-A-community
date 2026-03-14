@@ -79,6 +79,8 @@ backend/
 │   │   ├── authRoutes.js          # 认证路由
 │   │   ├── questionRoutes.js      # 问题路由
 │   │   ├── answerRoutes.js        # 回答路由
+│   │   ├── commentRoutes.js       # 评论路由
+│   │   ├── notificationRoutes.js  # 通知路由
 │   │   └── userRoutes.js          # 用户路由
 │   └── app.js             # 应用入口
 ├── scripts/               # 脚本
@@ -160,6 +162,9 @@ backend/
 
 ### comments 表
 - id, answer_id, content, author_id, created_at, updated_at
+
+### notifications 表
+- id, user_id, actor_id, type, title, content, related_question_id, related_answer_id, is_read, read_at, created_at
 
 ### votes 表
 - id, user_id, target_type (question/answer), target_id, created_at
@@ -243,8 +248,6 @@ npm run dev
 
 ### 待改进
 - 文件上传功能（封面图、头像）
-- 评论功能
-- 通知系统
 - 搜索优化（全文搜索）
 - 缓存机制（Redis）
 - 日志系统

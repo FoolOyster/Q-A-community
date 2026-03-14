@@ -10,6 +10,7 @@ import './QuestionDetailPage.css';
 import 'highlight.js/styles/github.css';
 
 const ANSWER_PAGE_SIZE = 10;
+type AnswerSortOption = 'acceptedFirst' | 'timeAsc' | 'timeDesc' | 'hot';
 
 function QuestionDetailPage() {
   const { questionId } = useParams<{ questionId: string }>();
@@ -25,8 +26,7 @@ function QuestionDetailPage() {
   const [submitting, setSubmitting] = useState(false);
   const [answersPage, setAnswersPage] = useState(1);
   const [answersTotal, setAnswersTotal] = useState(0);
-  const [answerSortBy, setAnswerSortBy] = useState<AnswerSortBy>('acceptedFirst');
-  const [answerSortDirection, setAnswerSortDirection] = useState<SortDirection>('desc');
+  const [answerSortOption, setAnswerSortOption] = useState<AnswerSortOption>('acceptedFirst');
 
   // 加载问题详情
   const loadQuestion = async () => {
@@ -47,11 +47,12 @@ function QuestionDetailPage() {
     setAnswersLoading(true);
 
     try {
+      const answerSortParams = getAnswerSortParams(answerSortOption);
       const response = await answerApi.getAnswers(Number(questionId), {
         page: answersPage,
         pageSize: ANSWER_PAGE_SIZE,
-        sortBy: answerSortBy,
-        sortDirection: answerSortDirection,
+        sortBy: answerSortParams.sortBy,
+        sortDirection: answerSortParams.sortDirection,
       });
       startTransition(() => {
         setAnswers(response.data.data.list);
@@ -77,7 +78,7 @@ function QuestionDetailPage() {
 
   useEffect(() => {
     loadAnswers();
-  }, [questionId, answersPage, answerSortBy, answerSortDirection]);
+  }, [questionId, answersPage, answerSortOption]);
 
   // 格式化时间
   const formatDate = (dateString: string) => {
@@ -239,20 +240,9 @@ function QuestionDetailPage() {
 
   const isAuthor = user?.id === question.authorId;
   const totalAnswerPages = Math.max(Math.ceil(answersTotal / ANSWER_PAGE_SIZE), 1);
-
-  const handleAnswerSortChange = (sortBy: AnswerSortBy) => {
+  const handleAnswerSortOptionChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     setAnswersPage(1);
-
-    if (sortBy === 'acceptedFirst') {
-      setAnswerSortDirection('desc');
-    }
-
-    setAnswerSortBy(sortBy);
-  };
-
-  const handleAnswerSortDirectionChange = (direction: SortDirection) => {
-    setAnswersPage(1);
-    setAnswerSortDirection(direction);
+    setAnswerSortOption(event.target.value as AnswerSortOption);
   };
 
   return (
@@ -345,54 +335,19 @@ function QuestionDetailPage() {
             <span className="answers-count">共 {answersTotal} 个回答</span>
           </div>
           <div className="answers-toolbar">
-            <div className="answers-sort-group">
-              <span className="answers-sort-label">排序</span>
-              <button
-                type="button"
-                onClick={() => handleAnswerSortChange('latest')}
-                className={`answers-sort-button ${answerSortBy === 'latest' ? 'active' : ''}`}
+            <label className="answers-sort-select-wrapper">
+              <span className="answers-sort-label">回答排序</span>
+              <select
+                value={answerSortOption}
+                onChange={handleAnswerSortOptionChange}
+                className="answers-sort-select"
               >
-                时间
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAnswerSortChange('hot')}
-                className={`answers-sort-button ${answerSortBy === 'hot' ? 'active' : ''}`}
-              >
-                热度
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAnswerSortChange('acceptedFirst')}
-                className={`answers-sort-button ${answerSortBy === 'acceptedFirst' ? 'active' : ''}`}
-              >
-                已采纳
-              </button>
-            </div>
-
-            <div className="answers-sort-group">
-              <span className="answers-sort-label">时间顺序</span>
-              <button
-                type="button"
-                onClick={() => handleAnswerSortDirectionChange('desc')}
-                disabled={answerSortBy !== 'latest'}
-                className={`answers-sort-button ${
-                  answerSortBy === 'latest' && answerSortDirection === 'desc' ? 'active' : ''
-                }`}
-              >
-                倒序
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAnswerSortDirectionChange('asc')}
-                disabled={answerSortBy !== 'latest'}
-                className={`answers-sort-button ${
-                  answerSortBy === 'latest' && answerSortDirection === 'asc' ? 'active' : ''
-                }`}
-              >
-                正序
-              </button>
-            </div>
+                <option value="acceptedFirst">已采纳</option>
+                <option value="timeAsc">时间正序</option>
+                <option value="timeDesc">时间倒序</option>
+                <option value="hot">热度</option>
+              </select>
+            </label>
           </div>
         </div>
 
@@ -502,6 +457,38 @@ function QuestionDetailPage() {
       </div>
     </div>
   );
+}
+
+function getAnswerSortParams(answerSortOption: AnswerSortOption): {
+  sortBy: AnswerSortBy;
+  sortDirection?: SortDirection;
+} {
+  // 按当前需求定义：
+  // 时间倒序 = 距今最远排前头，对应后端 created_at ASC
+  // 时间正序 = 距今最近排前头，对应后端 created_at DESC
+  if (answerSortOption === 'timeDesc') {
+    return {
+      sortBy: 'latest',
+      sortDirection: 'asc',
+    };
+  }
+
+  if (answerSortOption === 'timeAsc') {
+    return {
+      sortBy: 'latest',
+      sortDirection: 'desc',
+    };
+  }
+
+  if (answerSortOption === 'hot') {
+    return {
+      sortBy: 'hot',
+    };
+  }
+
+  return {
+    sortBy: 'acceptedFirst',
+  };
 }
 
 export default QuestionDetailPage;

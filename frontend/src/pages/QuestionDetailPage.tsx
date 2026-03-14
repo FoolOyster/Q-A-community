@@ -13,7 +13,7 @@ const ANSWER_PAGE_SIZE = 10;
 const COMMENT_PAGE_SIZE = 10;
 type AnswerSortOption = 'acceptedFirst' | 'timeAsc' | 'timeDesc' | 'hot';
 type AnswerCommentState = {
-  expanded: boolean;
+  inputVisible: boolean;
   initialized: boolean;
   list: AnswerComment[];
   page: number;
@@ -25,7 +25,7 @@ type AnswerCommentState = {
 
 function createDefaultCommentState(): AnswerCommentState {
   return {
-    expanded: false,
+    inputVisible: false,
     initialized: false,
     list: [],
     page: 1,
@@ -105,6 +105,31 @@ function QuestionDetailPage() {
     loadAnswers();
   }, [questionId, answersPage, answerSortOption]);
 
+  useEffect(() => {
+    if (answers.length === 0) {
+      return;
+    }
+
+    for (const answer of answers) {
+      const currentState = commentStates[answer.id];
+
+      if (answer.commentCount === 0) {
+        updateCommentState(answer.id, (state) => ({
+          ...state,
+          initialized: true,
+          list: [],
+          total: 0,
+          loading: false,
+        }));
+        continue;
+      }
+
+      if (!currentState?.initialized && !currentState?.loading) {
+        loadComments(answer.id, 1, false);
+      }
+    }
+  }, [answers]);
+
   const updateCommentState = (
     answerId: number,
     updater: (state: AnswerCommentState) => AnswerCommentState
@@ -135,10 +160,9 @@ function QuestionDetailPage() {
     );
   };
 
-  const loadComments = async (answerId: number, page = 1) => {
+  const loadComments = async (answerId: number, page = 1, showError = true) => {
     updateCommentState(answerId, (state) => ({
       ...state,
-      expanded: true,
       loading: true,
       page,
     }));
@@ -151,7 +175,6 @@ function QuestionDetailPage() {
 
       updateCommentState(answerId, (state) => ({
         ...state,
-        expanded: true,
         initialized: true,
         list: response.data.data.list,
         total: response.data.data.pagination.total,
@@ -163,7 +186,11 @@ function QuestionDetailPage() {
         ...state,
         loading: false,
       }));
-      alert(err.response?.data?.message || '加载评论失败');
+      if (showError) {
+        alert(err.response?.data?.message || '加载评论失败');
+      } else {
+        console.error('加载评论失败:', err);
+      }
     }
   };
 
@@ -318,24 +345,14 @@ function QuestionDetailPage() {
   };
 
   const handleToggleComments = async (answerId: number) => {
-    const currentState = commentStates[answerId] || createDefaultCommentState();
-
-    if (currentState.expanded) {
-      updateCommentState(answerId, (state) => ({
-        ...state,
-        expanded: false,
-      }));
-      return;
-    }
-
-    if (!currentState.initialized) {
-      await loadComments(answerId, 1);
+    if (!isAuthenticated) {
+      navigate('/login');
       return;
     }
 
     updateCommentState(answerId, (state) => ({
       ...state,
-      expanded: true,
+      inputVisible: !state.inputVisible,
     }));
   };
 
@@ -607,16 +624,16 @@ function QuestionDetailPage() {
                   )}
                 </div>
 
-                {(commentStates[answer.id]?.expanded || false) && (
-                  <div className="comments-section">
-                    <div className="comments-section-header">
-                      <h4 className="comments-title">回答评论</h4>
-                      <span className="comments-count">
-                        共 {commentStates[answer.id]?.total ?? answer.commentCount} 条
-                      </span>
-                    </div>
+                <div className="comments-section">
+                  <div className="comments-section-header">
+                    <h4 className="comments-title">回答评论</h4>
+                    <span className="comments-count">
+                      共 {commentStates[answer.id]?.total ?? answer.commentCount} 条
+                    </span>
+                  </div>
 
-                    {isAuthenticated ? (
+                  {(commentStates[answer.id]?.inputVisible || false) && (
+                    isAuthenticated ? (
                       <div className="comment-form">
                         <textarea
                           value={commentStates[answer.id]?.input || ''}
@@ -640,96 +657,89 @@ function QuestionDetailPage() {
                           </button>
                         </div>
                       </div>
-                    ) : (
-                      <div className="comment-login-tip">
-                        <span>登录后即可参与评论</span>
-                        <button type="button" className="comment-login-button" onClick={() => navigate('/login')}>
-                          去登录
-                        </button>
-                      </div>
-                    )}
+                    ) : null
+                  )}
 
-                    {commentStates[answer.id]?.loading ? (
-                      <div className="loading-state compact">评论加载中...</div>
-                    ) : (commentStates[answer.id]?.list || []).length === 0 ? (
-                      <div className="empty-state compact">暂无评论，欢迎发表第一条评论</div>
-                    ) : (
-                      <div className="comments-list">
-                        {(commentStates[answer.id]?.list || []).map((comment) => (
-                          <div key={comment.id} className="comment-item">
-                            <div className="comment-meta">
-                              <div className="comment-author-group">
-                                <span className="comment-author">{comment.authorName}</span>
-                                <span className="comment-date">{formatDate(comment.createdAt)}</span>
-                              </div>
-                              {user?.id === comment.authorId && (
-                                <button
-                                  type="button"
-                                  className="comment-delete-button"
-                                  onClick={() => handleDeleteComment(answer.id, comment.id)}
-                                >
-                                  删除
-                                </button>
-                              )}
+                  {commentStates[answer.id]?.loading ? (
+                    <div className="loading-state compact">评论加载中...</div>
+                  ) : (commentStates[answer.id]?.list || []).length === 0 ? (
+                    <div className="empty-state compact">暂无评论</div>
+                  ) : (
+                    <div className="comments-list">
+                      {(commentStates[answer.id]?.list || []).map((comment) => (
+                        <div key={comment.id} className="comment-item">
+                          <div className="comment-meta">
+                            <div className="comment-author-group">
+                              <span className="comment-author">{comment.authorName}</span>
+                              <span className="comment-date">{formatDate(comment.createdAt)}</span>
                             </div>
-                            <p className="comment-content">{comment.content}</p>
+                            {user?.id === comment.authorId && (
+                              <button
+                                type="button"
+                                className="comment-delete-button"
+                                onClick={() => handleDeleteComment(answer.id, comment.id)}
+                              >
+                                删除
+                              </button>
+                            )}
                           </div>
-                        ))}
-                      </div>
-                    )}
+                          <p className="comment-content">{comment.content}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
 
-                    {(commentStates[answer.id]?.total || 0) > COMMENT_PAGE_SIZE && (
-                      <div className="comments-pagination">
-                        <button
-                          type="button"
-                          className="answers-page-button"
-                          onClick={() =>
-                            handleCommentPageChange(
-                              answer.id,
-                              Math.max((commentStates[answer.id]?.page || 1) - 1, 1)
-                            )
-                          }
-                          disabled={(commentStates[answer.id]?.page || 1) === 1 || commentStates[answer.id]?.loading}
-                        >
-                          上一页
-                        </button>
-                        <span className="answers-page-info">
-                          第 {commentStates[answer.id]?.page || 1} /{' '}
-                          {Math.max(
-                            Math.ceil((commentStates[answer.id]?.total || 0) / COMMENT_PAGE_SIZE),
-                            1
-                          )}{' '}
-                          页
-                        </span>
-                        <button
-                          type="button"
-                          className="answers-page-button"
-                          onClick={() =>
-                            handleCommentPageChange(
-                              answer.id,
-                              Math.min(
-                                (commentStates[answer.id]?.page || 1) + 1,
-                                Math.max(
-                                  Math.ceil((commentStates[answer.id]?.total || 0) / COMMENT_PAGE_SIZE),
-                                  1
-                                )
-                              )
-                            )
-                          }
-                          disabled={
-                            (commentStates[answer.id]?.page || 1) >=
+                  {(commentStates[answer.id]?.total || 0) > COMMENT_PAGE_SIZE && (
+                    <div className="comments-pagination">
+                      <button
+                        type="button"
+                        className="answers-page-button"
+                        onClick={() =>
+                          handleCommentPageChange(
+                            answer.id,
+                            Math.max((commentStates[answer.id]?.page || 1) - 1, 1)
+                          )
+                        }
+                        disabled={(commentStates[answer.id]?.page || 1) === 1 || commentStates[answer.id]?.loading}
+                      >
+                        上一页
+                      </button>
+                      <span className="answers-page-info">
+                        第 {commentStates[answer.id]?.page || 1} /{' '}
+                        {Math.max(
+                          Math.ceil((commentStates[answer.id]?.total || 0) / COMMENT_PAGE_SIZE),
+                          1
+                        )}{' '}
+                        页
+                      </span>
+                      <button
+                        type="button"
+                        className="answers-page-button"
+                        onClick={() =>
+                          handleCommentPageChange(
+                            answer.id,
+                            Math.min(
+                              (commentStates[answer.id]?.page || 1) + 1,
                               Math.max(
                                 Math.ceil((commentStates[answer.id]?.total || 0) / COMMENT_PAGE_SIZE),
                                 1
-                              ) || commentStates[answer.id]?.loading
-                          }
-                        >
-                          下一页
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                )}
+                              )
+                            )
+                          )
+                        }
+                        disabled={
+                          (commentStates[answer.id]?.page || 1) >=
+                            Math.max(
+                              Math.ceil((commentStates[answer.id]?.total || 0) / COMMENT_PAGE_SIZE),
+                              1
+                            ) || commentStates[answer.id]?.loading
+                        }
+                      >
+                        下一页
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             ))
           )}

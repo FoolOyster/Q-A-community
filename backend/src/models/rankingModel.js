@@ -54,16 +54,16 @@ async function getUserPointsRank(userId) {
   const [rows] = await pool.execute(
     `
       SELECT
-        current_user.id,
+        target_user.id,
         (
           SELECT COUNT(*)
-          FROM users ranked_user
-          WHERE ranked_user.points > current_user.points
-             OR (ranked_user.points = current_user.points AND ranked_user.created_at < current_user.created_at)
-             OR (ranked_user.points = current_user.points AND ranked_user.created_at = current_user.created_at AND ranked_user.id < current_user.id)
+          FROM users compared_user
+          WHERE compared_user.points > target_user.points
+             OR (compared_user.points = target_user.points AND compared_user.created_at < target_user.created_at)
+             OR (compared_user.points = target_user.points AND compared_user.created_at = target_user.created_at AND compared_user.id < target_user.id)
         ) + 1 AS rank_position
-      FROM users current_user
-      WHERE current_user.id = ?
+      FROM users target_user
+      WHERE target_user.id = ?
       LIMIT 1
     `,
     [userId]

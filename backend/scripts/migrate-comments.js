@@ -15,12 +15,25 @@ async function migrateComments() {
   });
 
   try {
-    await connection.execute(
+    const [columnRows] = await connection.execute(
       `
-        ALTER TABLE answers
-        ADD COLUMN IF NOT EXISTS comment_count INT NOT NULL DEFAULT 0 COMMENT '评论数'
-      `
+        SELECT COUNT(*) AS total
+        FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = ?
+          AND TABLE_NAME = 'answers'
+          AND COLUMN_NAME = 'comment_count'
+      `,
+      [dbName]
     );
+
+    if (!Number(columnRows[0]?.total || 0)) {
+      await connection.execute(
+        `
+          ALTER TABLE answers
+          ADD COLUMN comment_count INT NOT NULL DEFAULT 0 COMMENT '评论数'
+        `
+      );
+    }
 
     await connection.execute(
       `

@@ -28,7 +28,10 @@ async function optimizeDatabase() {
       try {
         await connection.query(statement);
       } catch (error) {
-        if (!error.message.includes('Duplicate key name')) {
+        if (
+          !error.message.includes('Duplicate key name') &&
+          !error.message.includes("doesn't exist")
+        ) {
           throw error;
         }
       }

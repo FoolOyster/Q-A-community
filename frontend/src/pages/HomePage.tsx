@@ -27,11 +27,13 @@ function HomePage() {
     setError('');
 
     try {
+      const isUnansweredMode = sortBy === 'unanswered';
       const response = await questionApi.getQuestions({
         page,
         pageSize,
         keyword: keyword || undefined,
         tag: selectedTag || undefined,
+        status: isUnansweredMode ? 'unsolved' : undefined,
         sortBy,
       });
 

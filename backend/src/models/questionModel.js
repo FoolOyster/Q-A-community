@@ -261,7 +261,8 @@ async function listQuestions(params) {
   if (sortBy === 'hot') {
     orderByClause = 'ORDER BY q.votes DESC, q.views DESC, q.created_at DESC';
   } else if (sortBy === 'unanswered') {
-    orderByClause = 'ORDER BY q.answer_count ASC, q.created_at DESC';
+    // 待回答场景优先展示未解决问题，随后按发布时间倒序。
+    orderByClause = 'ORDER BY q.is_solved ASC, q.created_at DESC';
   }
 
   const safePage = Math.max(Number(page) || 1, 1);

@@ -3,9 +3,9 @@
 ## 技术栈
 
 ### 前端
-- **框架**：React 18 + TypeScript
+- **框架**：React 19 + TypeScript
 - **构建工具**：Vite 8.0
-- **路由**：React Router DOM v6
+- **路由**：React Router DOM v7
 - **HTTP 客户端**：Axios
 - **Markdown 渲染**：react-markdown + remark-gfm + rehype-highlight
 - **代码高亮**：highlight.js
@@ -79,7 +79,6 @@ backend/
 │   │   ├── authRoutes.js          # 认证路由
 │   │   ├── questionRoutes.js      # 问题路由
 │   │   ├── answerRoutes.js        # 回答路由
-│   │   ├── voteRoutes.js          # 点赞路由
 │   │   └── userRoutes.js          # 用户路由
 │   └── app.js             # 应用入口
 ├── scripts/               # 脚本

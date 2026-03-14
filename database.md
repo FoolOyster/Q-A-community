@@ -1,29 +1,46 @@
 # 问答社区数据库设计
 
-## 用户表(user)
-- id,username,email,password,avator
-- points: 积分
-- created_at
+## users 表
+- `id`：用户 ID
+- `username`：用户名
+- `email`：邮箱
+- `password`：密码哈希
+- `avatar`：头像地址，可为空
+- `points`：用户积分
+- `created_at`：创建时间
 
-## 问题表(questions)
-- id,title,content(Markdown)
-- tags:标签(json数组)
-- author_id:提问者ID
-- views:浏览次数
-- answer_count:问答数
-- votes:点赞数
-- is_solved:是否已解决
-- created_at,updated_at
+## questions 表
+- `id`：问题 ID
+- `title`：标题
+- `content`：问题内容，Markdown 格式
+- `tags`：标签，JSON 数组
+- `cover`：封面图地址，可为空
+- `author_id`：提问者 ID
+- `views`：浏览次数
+- `answer_count`：回答数量
+- `votes`：点赞数
+- `is_solved`：是否已解决
+- `created_at`：创建时间
+- `updated_at`：更新时间
 
-## 回答表(answers)
-- id,content(Markdown)
-- question_id:问题ID
-- auther_id:回答者ID
-- votes:点赞数
-- is_accpted:是否被采纳
-- created_at,updated_at
+## answers 表
+- `id`：回答 ID
+- `content`：回答内容，Markdown 格式
+- `question_id`：所属问题 ID
+- `author_id`：回答者 ID
+- `votes`：点赞数
+- `is_accepted`：是否被采纳
+- `created_at`：创建时间
+- `updated_at`：更新时间
 
-## 点赞表(votes)
-- id,user_id,target_type(question/answer)
-- target_id:目标ID
-- created_id
+## votes 表
+- `id`：点赞记录 ID
+- `user_id`：点赞用户 ID
+- `target_type`：点赞目标类型，`question` 或 `answer`
+- `target_id`：被点赞目标 ID
+- `created_at`：创建时间
+
+## 补充说明
+- `votes` 表使用 `(user_id, target_type, target_id)` 唯一索引限制同一用户对同一目标只能点赞一次
+- 问题和回答的点赞数分别冗余在 `questions.votes`、`answers.votes`
+- 问题解决状态由 `questions.is_solved` 表示，只要存在至少一个已采纳回答即可视为已解决

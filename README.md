@@ -9,7 +9,7 @@
 - ✅ 发布问题（支持 Markdown、标签、封面）
 - ✅ 回答问题（支持 Markdown）
 - ✅ 点赞/取消点赞（问题和回答）
-- ✅ 采纳最佳回答
+- ✅ 采纳回答（支持多答案采纳）
 - ✅ 个人中心（统计数据、我的问题、我的回答）
 - ✅ 积分系统（发布问题 -5、发布回答 +10、被采纳 +30、获赞自动结算）
 
@@ -25,9 +25,9 @@
 ## 技术栈
 
 ### 前端
-- React 18 + TypeScript
+- React 19 + TypeScript
 - Vite 8.0
-- React Router DOM v6
+- React Router DOM v7
 - Axios
 - react-markdown + remark-gfm + rehype-highlight
 

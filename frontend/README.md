@@ -4,10 +4,10 @@
 
 ## 技术栈
 
-- React 18
+- React 19
 - TypeScript
 - Vite
-- React Router DOM
+- React Router DOM 7
 - Axios
 - React Markdown
 - Rehype Highlight
@@ -40,6 +40,14 @@ npm run build
 ```bash
 npm run preview
 ```
+
+## 当前功能
+
+- 首页问题列表，支持搜索、标签筛选、最新/热门/待回答排序
+- 问题详情页，支持回答、点赞、采纳、删除
+- 发布问题页，支持 Markdown 编辑、实时预览、标签和封面
+- 个人中心，支持统计信息、我的问题、我的回答
+- 登录、注册、路由鉴权和自动恢复登录状态
 
 ## 项目结构
 

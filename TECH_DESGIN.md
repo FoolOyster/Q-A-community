@@ -32,7 +32,8 @@ frontend/
 │   │   ├── Layout.tsx     # 布局组件
 │   │   └── Navbar.tsx     # 导航栏
 │   ├── contexts/          # React Context
-│   │   └── AuthContext.tsx # 认证上下文
+│   │   ├── AuthContext.tsx # 认证上下文
+│   │   └── DialogContext.tsx # 全局弹窗上下文
 │   ├── hooks/             # 自定义 Hooks
 │   │   └── useAuth.ts     # 认证 Hook
 │   ├── lib/               # 工具库
@@ -196,6 +197,12 @@ backend/
 - 防抖和节流
 - CSS 动画使用 GPU 加速
 - 图片懒加载
+
+### 统一弹窗
+- 使用 `DialogContext` 提供全局 `showAlert` / `showConfirm`
+- 替代浏览器默认 `alert()` 和 `window.confirm()`
+- 统一处理成功、失败、警告和确认操作的视觉样式
+- 弹窗挂载在应用根部，页面通过 Hook 调用
 
 ### 后端优化
 - 数据库连接池（最大 10 个连接）

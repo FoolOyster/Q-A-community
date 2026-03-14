@@ -211,6 +211,12 @@ Authorization: Bearer {{token}}
   - `data.list` 为数组
   - `data.pagination.page = 1`
 
+- 建议补充 4 个变体验证：
+  - `{{baseUrl}}/api/questions/{{questionId}}/answers?page=1&pageSize=10&sortBy=latest&sortDirection=asc`
+  - `{{baseUrl}}/api/questions/{{questionId}}/answers?page=1&pageSize=10&sortBy=latest&sortDirection=desc`
+  - `{{baseUrl}}/api/questions/{{questionId}}/answers?page=1&pageSize=10&sortBy=hot`
+  - `{{baseUrl}}/api/questions/{{questionId}}/answers?page=1&pageSize=10&sortBy=acceptedFirst`
+
 ### 10）获取回答详情
 
 - 名称：`获取回答详情`

@@ -81,14 +81,22 @@ async function createAnswer(answer) {
 }
 
 async function listAnswersByQuestionId(questionId, options = {}) {
-  const { sortBy = 'latest', page = 1, pageSize = 10, userId = null } = options;
+  const {
+    sortBy = 'latest',
+    sortDirection = 'desc',
+    page = 1,
+    pageSize = 10,
+    userId = null,
+  } = options;
 
-  let orderByClause = 'ORDER BY a.created_at DESC';
+  const normalizedDirection = sortDirection === 'asc' ? 'ASC' : 'DESC';
+  let orderByClause = `ORDER BY a.created_at ${normalizedDirection}, a.id ${normalizedDirection}`;
 
   if (sortBy === 'hot') {
-    orderByClause = 'ORDER BY a.votes DESC, a.created_at DESC';
+    orderByClause = 'ORDER BY a.votes DESC, a.created_at DESC, a.id DESC';
   } else if (sortBy === 'acceptedFirst') {
-    orderByClause = 'ORDER BY a.is_accepted DESC, a.created_at DESC';
+    // 已采纳回答优先，同组内再按热度和时间排序，避免高赞回答被淹没。
+    orderByClause = 'ORDER BY a.is_accepted DESC, a.votes DESC, a.created_at DESC, a.id DESC';
   }
 
   const safePage = Math.max(Number(page) || 1, 1);

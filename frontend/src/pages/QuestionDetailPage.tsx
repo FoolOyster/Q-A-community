@@ -1,13 +1,15 @@
-import { useState, useEffect } from 'react';
+import { startTransition, useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
 import { questionApi, answerApi } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
-import type { Question, Answer } from '../types';
+import type { Question, Answer, AnswerSortBy, SortDirection } from '../types';
 import './QuestionDetailPage.css';
 import 'highlight.js/styles/github.css';
+
+const ANSWER_PAGE_SIZE = 10;
 
 function QuestionDetailPage() {
   const { questionId } = useParams<{ questionId: string }>();
@@ -17,9 +19,14 @@ function QuestionDetailPage() {
   const [question, setQuestion] = useState<Question | null>(null);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [loading, setLoading] = useState(true);
+  const [answersLoading, setAnswersLoading] = useState(false);
   const [error, setError] = useState('');
   const [answerContent, setAnswerContent] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [answersPage, setAnswersPage] = useState(1);
+  const [answersTotal, setAnswersTotal] = useState(0);
+  const [answerSortBy, setAnswerSortBy] = useState<AnswerSortBy>('acceptedFirst');
+  const [answerSortDirection, setAnswerSortDirection] = useState<SortDirection>('desc');
 
   // 加载问题详情
   const loadQuestion = async () => {
@@ -37,13 +44,23 @@ function QuestionDetailPage() {
   const loadAnswers = async () => {
     if (!questionId) return;
 
+    setAnswersLoading(true);
+
     try {
       const response = await answerApi.getAnswers(Number(questionId), {
-        sortBy: 'acceptedFirst',
+        page: answersPage,
+        pageSize: ANSWER_PAGE_SIZE,
+        sortBy: answerSortBy,
+        sortDirection: answerSortDirection,
       });
-      setAnswers(response.data.data.list);
+      startTransition(() => {
+        setAnswers(response.data.data.list);
+        setAnswersTotal(response.data.data.pagination.total);
+      });
     } catch (err: any) {
       console.error('加载回答失败:', err);
+    } finally {
+      setAnswersLoading(false);
     }
   };
 
@@ -51,12 +68,16 @@ function QuestionDetailPage() {
   useEffect(() => {
     const loadData = async () => {
       setLoading(true);
-      await Promise.all([loadQuestion(), loadAnswers()]);
+      await loadQuestion();
       setLoading(false);
     };
 
     loadData();
   }, [questionId]);
+
+  useEffect(() => {
+    loadAnswers();
+  }, [questionId, answersPage, answerSortBy, answerSortDirection]);
 
   // 格式化时间
   const formatDate = (dateString: string) => {
@@ -134,7 +155,9 @@ function QuestionDetailPage() {
     try {
       await answerApi.createAnswer(Number(questionId), { content: answerContent });
       setAnswerContent('');
+      setAnswersPage(1);
       await loadAnswers();
+      await loadQuestion();
       alert('回答成功');
     } catch (err: any) {
       alert(err.response?.data?.message || '回答失败');
@@ -171,7 +194,13 @@ function QuestionDetailPage() {
 
     try {
       await answerApi.deleteAnswer(answerId);
-      await loadAnswers();
+      const nextPage =
+        answers.length === 1 && answersPage > 1 ? answersPage - 1 : answersPage;
+      setAnswersPage(nextPage);
+      if (nextPage === answersPage) {
+        await loadAnswers();
+      }
+      await loadQuestion();
       alert('删除成功');
     } catch (err: any) {
       alert(err.response?.data?.message || '删除失败');
@@ -209,6 +238,22 @@ function QuestionDetailPage() {
   }
 
   const isAuthor = user?.id === question.authorId;
+  const totalAnswerPages = Math.max(Math.ceil(answersTotal / ANSWER_PAGE_SIZE), 1);
+
+  const handleAnswerSortChange = (sortBy: AnswerSortBy) => {
+    setAnswersPage(1);
+
+    if (sortBy === 'acceptedFirst') {
+      setAnswerSortDirection('desc');
+    }
+
+    setAnswerSortBy(sortBy);
+  };
+
+  const handleAnswerSortDirectionChange = (direction: SortDirection) => {
+    setAnswersPage(1);
+    setAnswerSortDirection(direction);
+  };
 
   return (
     <div className="question-detail-container">
@@ -295,8 +340,60 @@ function QuestionDetailPage() {
       {/* 回答区域 */}
       <div className="answers-section">
         <div className="answers-header">
-          <h2 className="answers-title">全部回答</h2>
-          <span className="answers-count">{answers.length} 个回答</span>
+          <div>
+            <h2 className="answers-title">全部回答</h2>
+            <span className="answers-count">共 {answersTotal} 个回答</span>
+          </div>
+          <div className="answers-toolbar">
+            <div className="answers-sort-group">
+              <span className="answers-sort-label">排序</span>
+              <button
+                type="button"
+                onClick={() => handleAnswerSortChange('latest')}
+                className={`answers-sort-button ${answerSortBy === 'latest' ? 'active' : ''}`}
+              >
+                时间
+              </button>
+              <button
+                type="button"
+                onClick={() => handleAnswerSortChange('hot')}
+                className={`answers-sort-button ${answerSortBy === 'hot' ? 'active' : ''}`}
+              >
+                热度
+              </button>
+              <button
+                type="button"
+                onClick={() => handleAnswerSortChange('acceptedFirst')}
+                className={`answers-sort-button ${answerSortBy === 'acceptedFirst' ? 'active' : ''}`}
+              >
+                已采纳
+              </button>
+            </div>
+
+            <div className="answers-sort-group">
+              <span className="answers-sort-label">时间顺序</span>
+              <button
+                type="button"
+                onClick={() => handleAnswerSortDirectionChange('desc')}
+                disabled={answerSortBy !== 'latest'}
+                className={`answers-sort-button ${
+                  answerSortBy === 'latest' && answerSortDirection === 'desc' ? 'active' : ''
+                }`}
+              >
+                倒序
+              </button>
+              <button
+                type="button"
+                onClick={() => handleAnswerSortDirectionChange('asc')}
+                disabled={answerSortBy !== 'latest'}
+                className={`answers-sort-button ${
+                  answerSortBy === 'latest' && answerSortDirection === 'asc' ? 'active' : ''
+                }`}
+              >
+                正序
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* 回答表单 */}
@@ -318,7 +415,9 @@ function QuestionDetailPage() {
 
         {/* 回答列表 */}
         <div className="answers-list">
-          {answers.length === 0 ? (
+          {answersLoading ? (
+            <div className="loading-state compact">回答加载中...</div>
+          ) : answers.length === 0 ? (
             <div className="empty-state">暂无回答，快来抢沙发吧！</div>
           ) : (
             answers.map((answer) => (
@@ -376,6 +475,30 @@ function QuestionDetailPage() {
             ))
           )}
         </div>
+
+        {answersTotal > ANSWER_PAGE_SIZE && (
+          <div className="answers-pagination">
+            <button
+              type="button"
+              className="answers-page-button"
+              onClick={() => setAnswersPage((current) => Math.max(current - 1, 1))}
+              disabled={answersPage === 1 || answersLoading}
+            >
+              上一页
+            </button>
+            <span className="answers-page-info">
+              第 {answersPage} / {totalAnswerPages} 页
+            </span>
+            <button
+              type="button"
+              className="answers-page-button"
+              onClick={() => setAnswersPage((current) => Math.min(current + 1, totalAnswerPages))}
+              disabled={answersPage === totalAnswerPages || answersLoading}
+            >
+              下一页
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -16,6 +16,16 @@ function validateAnswerContent(content) {
   return null;
 }
 
+function normalizeAnswerSortParams(sortBy, sortDirection) {
+  const safeSortBy = ['latest', 'hot', 'acceptedFirst'].includes(sortBy) ? sortBy : 'latest';
+  const safeSortDirection = sortDirection === 'asc' ? 'asc' : 'desc';
+
+  return {
+    sortBy: safeSortBy,
+    sortDirection: safeSortDirection,
+  };
+}
+
 async function createAnswerHandler(req, res, next) {
   try {
     const questionId = Number(req.params.questionId);
@@ -90,11 +100,16 @@ async function listAnswersHandler(req, res, next) {
     }
 
     const page = Math.max(Number(req.query.page) || 1, 1);
-    const pageSize = Math.min(Math.max(Number(req.query.pageSize) || 10, 1), 50);
+    const pageSize = Math.min(Math.max(Number(req.query.pageSize) || 10, 1), 10);
     const userId = req.user ? req.user.id : null;
+    const { sortBy, sortDirection } = normalizeAnswerSortParams(
+      req.query.sortBy,
+      req.query.sortDirection
+    );
 
     const result = await listAnswersByQuestionId(questionId, {
-      sortBy: req.query.sortBy || 'latest',
+      sortBy,
+      sortDirection,
       page,
       pageSize,
       userId,

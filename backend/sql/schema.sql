@@ -50,6 +50,9 @@ CREATE TABLE IF NOT EXISTS `answers` (
   KEY `idx_answers_question_id` (`question_id`),
   KEY `idx_answers_author_id` (`author_id`),
   KEY `idx_answers_is_accepted` (`is_accepted`),
+  KEY `idx_answers_question_created_at` (`question_id`, `created_at`),
+  KEY `idx_answers_question_votes_created_at` (`question_id`, `votes`, `created_at`),
+  KEY `idx_answers_question_accepted_votes_created_at` (`question_id`, `is_accepted`, `votes`, `created_at`),
   CONSTRAINT `fk_answers_question_id` FOREIGN KEY (`question_id`) REFERENCES `questions` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_answers_author_id` FOREIGN KEY (`author_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='回答表';

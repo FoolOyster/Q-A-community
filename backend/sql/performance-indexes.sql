@@ -12,6 +12,12 @@ ON `answers` (`question_id`, `created_at`);
 CREATE INDEX `idx_answers_question_accepted_created_at`
 ON `answers` (`question_id`, `is_accepted`, `created_at`);
 
+CREATE INDEX `idx_answers_question_votes_created_at`
+ON `answers` (`question_id`, `votes`, `created_at`);
+
+CREATE INDEX `idx_answers_question_accepted_votes_created_at`
+ON `answers` (`question_id`, `is_accepted`, `votes`, `created_at`);
+
 CREATE INDEX `idx_answers_author_created_at`
 ON `answers` (`author_id`, `created_at`);
 

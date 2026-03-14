@@ -334,13 +334,21 @@ paths:
             type: integer
             default: 10
             minimum: 1
-            maximum: 50
+            maximum: 10
         - in: query
           name: sortBy
           schema:
             type: string
             enum: [latest, hot, acceptedFirst]
             default: latest
+          description: latest 为时间排序，hot 为点赞量排序，acceptedFirst 为已采纳优先且同组按热度排序
+        - in: query
+          name: sortDirection
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+          description: 仅在 sortBy=latest 时生效
       responses:
         '200':
           description: 获取成功

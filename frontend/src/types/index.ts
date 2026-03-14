@@ -59,6 +59,9 @@ export interface Pagination {
   total: number;
 }
 
+export type AnswerSortBy = 'latest' | 'hot' | 'acceptedFirst';
+export type SortDirection = 'asc' | 'desc';
+
 // API 响应基础类型
 export interface ApiResponse<T = any> {
   success: boolean;

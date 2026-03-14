@@ -80,6 +80,7 @@ export const answerApi = {
       page?: number;
       pageSize?: number;
       sortBy?: 'latest' | 'hot' | 'acceptedFirst';
+      sortDirection?: 'asc' | 'desc';
     }
   ) => {
     return http.get(`/questions/${questionId}/answers`, { params });

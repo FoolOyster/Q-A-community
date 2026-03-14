@@ -1,5 +1,6 @@
 const express = require('express');
 const authMiddleware = require('../middleware/authMiddleware');
+const { optionalAuth } = require('../middleware/authMiddleware');
 const {
   createQuestionHandler,
   listQuestionsHandler,
@@ -19,8 +20,8 @@ const {
 const router = express.Router();
 
 router.get('/', listQuestionsHandler);
-router.get('/:id', getQuestionDetailHandler);
-router.get('/:questionId/answers', listAnswersHandler);
+router.get('/:id', optionalAuth, getQuestionDetailHandler);
+router.get('/:questionId/answers', optionalAuth, listAnswersHandler);
 router.post('/', authMiddleware, createQuestionHandler);
 router.post('/:questionId/answers', authMiddleware, createAnswerHandler);
 router.post('/:id/like', authMiddleware, likeQuestionHandler);

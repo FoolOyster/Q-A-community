@@ -15,6 +15,7 @@ function formatAnswerRow(row) {
     authorName: row.author_name,
     voteCount: row.votes,
     isAccepted: Boolean(row.is_accepted),
+    isLiked: Boolean(row.is_liked),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -69,7 +70,7 @@ async function createAnswer(answer) {
 }
 
 async function listAnswersByQuestionId(questionId, options = {}) {
-  const { sortBy = 'latest', page = 1, pageSize = 10 } = options;
+  const { sortBy = 'latest', page = 1, pageSize = 10, userId = null } = options;
 
   let orderByClause = 'ORDER BY a.created_at DESC';
 
@@ -94,14 +95,18 @@ async function listAnswersByQuestionId(questionId, options = {}) {
         a.votes,
         a.is_accepted,
         a.created_at,
-        a.updated_at
+        a.updated_at,
+        ${userId ? `EXISTS(
+          SELECT 1 FROM votes v
+          WHERE v.user_id = ? AND v.target_type = 'answer' AND v.target_id = a.id
+        ) AS is_liked` : '0 AS is_liked'}
       FROM answers a
       INNER JOIN users u ON a.author_id = u.id
       WHERE a.question_id = ?
       ${orderByClause}
       LIMIT ${safePageSize} OFFSET ${offset}
     `,
-    [questionId]
+    userId ? [userId, questionId] : [questionId]
   );
 
   const [countRows] = await pool.execute(

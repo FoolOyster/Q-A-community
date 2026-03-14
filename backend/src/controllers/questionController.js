@@ -118,7 +118,9 @@ async function getQuestionDetailHandler(req, res, next) {
       });
     }
 
-    const question = await getQuestionById(questionId);
+    // 获取当前用户ID（如果已登录）
+    const userId = req.user ? req.user.id : null;
+    const question = await getQuestionById(questionId, userId);
 
     if (!question) {
       return res.status(404).json({
@@ -129,7 +131,7 @@ async function getQuestionDetailHandler(req, res, next) {
     }
 
     await incrementQuestionViews(questionId);
-    const latestQuestion = await getQuestionById(questionId);
+    const latestQuestion = await getQuestionById(questionId, userId);
 
     return res.json({
       success: true,

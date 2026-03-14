@@ -33,6 +33,7 @@ function formatQuestionRow(row) {
     answerCount: row.answer_count,
     voteCount: row.votes,
     isSolved: Boolean(row.is_solved),
+    isLiked: Boolean(row.is_liked),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -65,7 +66,7 @@ async function createQuestion(question) {
   }
 }
 
-async function getQuestionById(questionId) {
+async function getQuestionById(questionId, userId = null) {
   const [rows] = await pool.execute(
     `
       SELECT
@@ -81,13 +82,17 @@ async function getQuestionById(questionId) {
         q.votes,
         q.is_solved,
         q.created_at,
-        q.updated_at
+        q.updated_at,
+        ${userId ? `EXISTS(
+          SELECT 1 FROM votes v
+          WHERE v.user_id = ? AND v.target_type = 'question' AND v.target_id = q.id
+        ) AS is_liked` : '0 AS is_liked'}
       FROM questions q
       INNER JOIN users u ON q.author_id = u.id
       WHERE q.id = ?
       LIMIT 1
     `,
-    [questionId]
+    userId ? [userId, questionId] : [questionId]
   );
 
   return formatQuestionRow(rows[0]);

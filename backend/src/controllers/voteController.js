@@ -24,7 +24,8 @@ async function likeQuestionHandler(req, res, next) {
       });
     }
 
-    const existingVote = await findVote(req.user.userId, 'question', questionId);
+    const userId = req.user.id || req.user.userId;
+    const existingVote = await findVote(userId, 'question', questionId);
 
     if (existingVote) {
       return res.status(409).json({
@@ -34,7 +35,7 @@ async function likeQuestionHandler(req, res, next) {
       });
     }
 
-    await createVote(req.user.userId, 'question', questionId);
+    await createVote(userId, 'question', questionId);
 
     return res.json({
       success: true,
@@ -58,7 +59,8 @@ async function unlikeQuestionHandler(req, res, next) {
       });
     }
 
-    const existingVote = await findVote(req.user.userId, 'question', questionId);
+    const userId = req.user.id || req.user.userId;
+    const existingVote = await findVote(userId, 'question', questionId);
 
     if (!existingVote) {
       return res.status(404).json({
@@ -68,7 +70,7 @@ async function unlikeQuestionHandler(req, res, next) {
       });
     }
 
-    await removeVote(req.user.userId, 'question', questionId);
+    await removeVote(userId, 'question', questionId);
 
     return res.json({
       success: true,
@@ -102,7 +104,8 @@ async function likeAnswerHandler(req, res, next) {
       });
     }
 
-    const existingVote = await findVote(req.user.userId, 'answer', answerId);
+    const userId = req.user.id || req.user.userId;
+    const existingVote = await findVote(userId, 'answer', answerId);
 
     if (existingVote) {
       return res.status(409).json({
@@ -112,7 +115,7 @@ async function likeAnswerHandler(req, res, next) {
       });
     }
 
-    await createVote(req.user.userId, 'answer', answerId);
+    await createVote(userId, 'answer', answerId);
 
     return res.json({
       success: true,
@@ -136,7 +139,8 @@ async function unlikeAnswerHandler(req, res, next) {
       });
     }
 
-    const existingVote = await findVote(req.user.userId, 'answer', answerId);
+    const userId = req.user.id || req.user.userId;
+    const existingVote = await findVote(userId, 'answer', answerId);
 
     if (!existingVote) {
       return res.status(404).json({
@@ -146,7 +150,7 @@ async function unlikeAnswerHandler(req, res, next) {
       });
     }
 
-    await removeVote(req.user.userId, 'answer', answerId);
+    await removeVote(userId, 'answer', answerId);
 
     return res.json({
       success: true,

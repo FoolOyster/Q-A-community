@@ -52,7 +52,7 @@ async function createAnswerHandler(req, res, next) {
     const answerId = await createAnswer({
       content: String(content).trim(),
       questionId,
-      authorId: req.user.userId,
+      authorId: req.user.id || req.user.userId,
     });
 
     return res.status(201).json({
@@ -91,11 +91,13 @@ async function listAnswersHandler(req, res, next) {
 
     const page = Math.max(Number(req.query.page) || 1, 1);
     const pageSize = Math.min(Math.max(Number(req.query.pageSize) || 10, 1), 50);
+    const userId = req.user ? req.user.id : null;
 
     const result = await listAnswersByQuestionId(questionId, {
       sortBy: req.query.sortBy || 'latest',
       page,
       pageSize,
+      userId,
     });
 
     return res.json({

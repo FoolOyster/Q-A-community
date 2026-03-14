@@ -114,6 +114,9 @@ function Navbar() {
         <Link to="/" className="navbar-link">
           首页
         </Link>
+        <Link to="/rankings" className="navbar-link">
+          排行榜
+        </Link>
         {isAuthenticated && (
           <Link to="/questions/ask" className="navbar-link">
             写问题

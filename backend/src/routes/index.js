@@ -4,6 +4,7 @@ const questionRoutes = require('./questionRoutes');
 const answerRoutes = require('./answerRoutes');
 const commentRoutes = require('./commentRoutes');
 const notificationRoutes = require('./notificationRoutes');
+const rankingRoutes = require('./rankingRoutes');
 const userRoutes = require('./userRoutes');
 
 const router = express.Router();
@@ -19,6 +20,7 @@ router.get('/', (req, res) => {
 router.use('/auth', authRoutes);
 router.use('/', userRoutes);
 router.use('/', notificationRoutes);
+router.use('/', rankingRoutes);
 router.use('/questions', questionRoutes);
 router.use('/answers', answerRoutes);
 router.use('/', commentRoutes);

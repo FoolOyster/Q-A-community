@@ -8,6 +8,7 @@
 - `avatar`：头像地址，可为空
 - `points`：用户积分
 - `created_at`：创建时间
+- 索引：`(points, created_at, id)`，用于积分排行榜排序和名次计算
 
 ## questions 表
 - `id`：问题 ID
@@ -54,3 +55,4 @@
 - 问题和回答的点赞数分别冗余在 `questions.votes`、`answers.votes`
 - 回答评论数冗余在 `answers.comment_count`
 - 问题解决状态由 `questions.is_solved` 表示，只要存在至少一个已采纳回答即可视为已解决
+- 积分排行榜按 `points DESC, created_at ASC, id ASC` 排序

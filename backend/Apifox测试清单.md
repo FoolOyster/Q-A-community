@@ -33,6 +33,7 @@ Content-Type: application/json
 - 回答管理
 - 评论管理
 - 点赞管理
+- 排行榜管理
 
 ## 4. 测试顺序
 
@@ -438,9 +439,26 @@ Authorization: Bearer {{token}}
 Authorization: Bearer {{token}}
 ```
 
-## 4.8 清理数据
+## 4.8 排行榜管理
 
-### 24）删除回答
+### 24）获取积分排行榜
+
+- 名称：`获取积分排行榜`
+- 方法：`GET`
+- 地址：`{{baseUrl}}/api/rankings/points?page=1&pageSize=10`
+- 断言建议：
+  - 状态码为 `200`
+  - `success = true`
+  - `data.list` 为数组
+  - `data.pagination.page = 1`
+
+- 建议补充 2 个变体验证：
+  - 未登录请求，断言 `data.myRank = null`
+  - 登录请求，断言 `data.myRank` 为数字或 `null`
+
+## 4.9 清理数据
+
+### 25）删除回答
 
 - 名称：`删除回答`
 - 方法：`DELETE`
@@ -455,7 +473,7 @@ Authorization: Bearer {{token}}
   - 状态码为 `200`
   - `message = "回答删除成功"`
 
-### 25）删除问题
+### 26）删除问题
 
 - 名称：`删除问题`
 - 方法：`DELETE`
@@ -563,3 +581,4 @@ Authorization: Bearer {{token}}
 建议在本地数据库初始化后执行一次：
 
 - 进入 `backend/` 目录后执行：`npm.cmd run optimize-db`
+- 该脚本会补充排行榜所需的 `users(points, created_at, id)` 复合索引

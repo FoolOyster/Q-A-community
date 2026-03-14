@@ -10,6 +10,7 @@ import QuestionDetailPage from '../pages/QuestionDetailPage';
 import AskQuestionPage from '../pages/AskQuestionPage';
 import ProfilePage from '../pages/ProfilePage';
 import NotificationsPage from '../pages/NotificationsPage';
+import RankingsPage from '../pages/RankingsPage';
 import LoginPage from '../pages/LoginPage';
 import RegisterPage from '../pages/RegisterPage';
 import NotFoundPage from '../pages/NotFoundPage';
@@ -72,6 +73,10 @@ export const router = createBrowserRouter([
             <NotificationsPage />
           </ProtectedRoute>
         ),
+      },
+      {
+        path: 'rankings',
+        element: <RankingsPage />,
       },
       {
         path: 'login',

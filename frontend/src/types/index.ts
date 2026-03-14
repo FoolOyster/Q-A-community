@@ -78,6 +78,21 @@ export interface NotificationItem {
   createdAt: string;
 }
 
+export interface RankingUser {
+  rank: number;
+  id: number;
+  username: string;
+  avatar: string | null;
+  points: number;
+  createdAt: string;
+}
+
+export interface PointsRankingResponseData {
+  list: RankingUser[];
+  myRank: number | null;
+  pagination: Pagination;
+}
+
 // 分页信息
 export interface Pagination {
   page: number;

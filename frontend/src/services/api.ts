@@ -190,3 +190,9 @@ export const notificationApi = {
     return http.post('/me/notifications/read-all');
   },
 };
+
+export const rankingApi = {
+  getPointsRanking: (params?: { page?: number; pageSize?: number }) => {
+    return http.get('/rankings/points', { params });
+  },
+};

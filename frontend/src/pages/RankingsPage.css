@@ -1,0 +1,276 @@
+.rankings-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+  animation: fadeIn var(--transition-base) var(--ease-out);
+}
+
+.rankings-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 1.5rem;
+  padding: 2rem;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at top right, rgba(191, 219, 254, 0.9), transparent 38%),
+    linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+  border: 1px solid rgba(191, 219, 254, 0.9);
+  box-shadow: var(--shadow-lg);
+}
+
+.rankings-title {
+  margin: 0;
+  font-size: 2.25rem;
+}
+
+.rankings-subtitle {
+  margin: 0.75rem 0 0;
+  max-width: 42rem;
+  color: var(--text-secondary);
+}
+
+.rankings-my-rank-card {
+  min-width: 13rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: 18px;
+  background: rgba(37, 99, 235, 0.08);
+  border: 1px solid rgba(37, 99, 235, 0.18);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.rankings-my-rank-label {
+  color: var(--text-tertiary);
+  font-size: 0.875rem;
+}
+
+.rankings-my-rank-value {
+  margin-top: 0.5rem;
+  color: var(--primary);
+  font-size: 1.75rem;
+}
+
+.rankings-top-grid {
+  margin-top: 2rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.ranking-podium-card {
+  position: relative;
+  padding: 1.75rem 1.5rem;
+  border-radius: 20px;
+  background: white;
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-md);
+  animation: slideUp var(--transition-base) var(--ease-out);
+}
+
+.ranking-podium-card.rank-1 {
+  background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+  border-color: #93c5fd;
+}
+
+.ranking-podium-card.rank-2 {
+  background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+}
+
+.ranking-podium-card.rank-3 {
+  background: linear-gradient(180deg, #fff7ed 0%, #ffffff 100%);
+  border-color: #fdba74;
+}
+
+.ranking-podium-badge {
+  display: inline-flex;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.ranking-avatar,
+.ranking-user-avatar {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--primary) 0%, #60a5fa 100%);
+  color: white;
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+}
+
+.ranking-avatar {
+  margin-top: 1rem;
+}
+
+.ranking-name {
+  margin: 1rem 0 0;
+  font-size: 1.25rem;
+}
+
+.ranking-points {
+  margin: 0.5rem 0 0;
+  color: var(--primary);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.ranking-meta {
+  margin: 0.5rem 0 0;
+  color: var(--text-tertiary);
+}
+
+.rankings-list-section {
+  margin-top: 2rem;
+  border-radius: 20px;
+  overflow: hidden;
+  background: white;
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-md);
+}
+
+.rankings-list-header,
+.ranking-row {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1.5fr) 8rem 10rem;
+  align-items: center;
+  gap: 1rem;
+}
+
+.rankings-list-header {
+  padding: 1rem 1.5rem;
+  background: #f8fbff;
+  color: var(--text-tertiary);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.rankings-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.ranking-row {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid #eff6ff;
+  transition: background-color var(--transition-fast) var(--ease-in-out);
+}
+
+.ranking-row:hover {
+  background: #f8fbff;
+}
+
+.ranking-row.highlight .ranking-rank {
+  color: var(--primary);
+}
+
+.ranking-rank {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.ranking-user {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.ranking-user-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.ranking-user-info strong {
+  color: var(--text-primary);
+}
+
+.ranking-self-tag {
+  display: inline-flex;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.ranking-score {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.ranking-date {
+  color: var(--text-secondary);
+}
+
+.rankings-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 2rem;
+  flex-wrap: wrap;
+}
+
+.rankings-page-button {
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-light);
+  background: white;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.rankings-page-button:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.rankings-page-info {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .rankings-top-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rankings-list-header,
+  .ranking-row {
+    grid-template-columns: 4rem minmax(0, 1fr) 6rem;
+  }
+
+  .rankings-list-header span:last-child,
+  .ranking-date {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .rankings-container {
+    padding: 1rem;
+  }
+
+  .rankings-hero {
+    flex-direction: column;
+    padding: 1.5rem;
+  }
+
+  .rankings-title {
+    font-size: 1.8rem;
+  }
+}

@@ -23,6 +23,8 @@ tags:
     description: 通知接口
   - name: Votes
     description: 点赞接口
+  - name: Rankings
+    description: 排行榜接口
 paths:
   /api/health:
     get:
@@ -748,6 +750,33 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /api/rankings/points:
+    get:
+      tags: [Rankings]
+      summary: 获取积分排行榜
+      description: 分页获取社区总积分排行榜。未登录时 myRank 为 null，登录后返回当前用户的积分名次。
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 10
+            minimum: 1
+            maximum: 20
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PointsRankingResponse'
+
 components:
   securitySchemes:
     bearerAuth:
@@ -1161,6 +1190,30 @@ components:
           type: string
           format: date-time
 
+    RankingUser:
+      type: object
+      properties:
+        rank:
+          type: integer
+          example: 1
+        id:
+          type: integer
+          example: 2
+        username:
+          type: string
+          example: top_user
+        avatar:
+          type: string
+          nullable: true
+          example: null
+        points:
+          type: integer
+          example: 180
+        createdAt:
+          type: string
+          format: date-time
+          example: '2026-03-10T08:00:00.000Z'
+
     RegisterResponse:
       type: object
       properties:
@@ -1448,3 +1501,26 @@ components:
         message:
           type: string
           example: 全部通知已标记为已读
+
+    PointsRankingResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            list:
+              type: array
+              items:
+                $ref: '#/components/schemas/RankingUser'
+            myRank:
+              type: integer
+              nullable: true
+              example: 7
+            pagination:
+              $ref: '#/components/schemas/Pagination'
+        message:
+          type: string
+          example: 获取积分排行榜成功

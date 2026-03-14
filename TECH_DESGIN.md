@@ -42,6 +42,7 @@ frontend/
 │   │   ├── QuestionDetailPage.tsx # 问题详情页
 │   │   ├── AskQuestionPage.tsx    # 发布/编辑问题页
 │   │   ├── ProfilePage.tsx        # 个人中心页
+│   │   ├── RankingsPage.tsx       # 积分排行榜页
 │   │   ├── LoginPage.tsx          # 登录页
 │   │   ├── RegisterPage.tsx       # 注册页
 │   │   └── NotFoundPage.tsx       # 404 页面
@@ -67,21 +68,24 @@ backend/
 │   │   ├── questionController.js  # 问题控制器
 │   │   ├── answerController.js    # 回答控制器
 │   │   ├── voteController.js      # 点赞控制器
-│   │   └── userController.js      # 用户控制器
+│   │   ├── userController.js      # 用户控制器
+│   │   └── rankingController.js   # 排行榜控制器
 │   ├── middleware/        # 中间件
 │   │   └── authMiddleware.js      # 认证中间件
 │   ├── models/            # 数据模型
 │   │   ├── userModel.js           # 用户模型
 │   │   ├── questionModel.js       # 问题模型
 │   │   ├── answerModel.js         # 回答模型
-│   │   └── voteModel.js           # 点赞模型
+│   │   ├── voteModel.js           # 点赞模型
+│   │   └── rankingModel.js        # 排行榜模型
 │   ├── routes/            # 路由
 │   │   ├── authRoutes.js          # 认证路由
 │   │   ├── questionRoutes.js      # 问题路由
 │   │   ├── answerRoutes.js        # 回答路由
 │   │   ├── commentRoutes.js       # 评论路由
 │   │   ├── notificationRoutes.js  # 通知路由
-│   │   └── userRoutes.js          # 用户路由
+│   │   ├── userRoutes.js          # 用户路由
+│   │   └── rankingRoutes.js       # 排行榜路由
 │   └── app.js             # 应用入口
 ├── scripts/               # 脚本
 │   ├── init-db.js         # 数据库初始化
@@ -149,10 +153,17 @@ backend/
 - 我的回答列表（支持分页）
 - 标签页切换
 
+### 积分排行榜
+- 提供公开访问的积分榜页面 `/rankings`
+- 榜单按总积分倒序，积分相同时按注册时间、用户 ID 保持稳定排序
+- 接口支持分页，登录状态额外返回 `myRank`
+- `users(points, created_at, id)` 复合索引支撑排序与名次查询
+
 ## 数据库设计
 
 ### users 表
 - id, username, email, password, avatar, points, created_at
+- 排行榜索引：`(points, created_at, id)`
 
 ### questions 表
 - id, title, content, tags (JSON), cover, author_id, views, answer_count, votes, is_solved, created_at, updated_at
@@ -185,6 +196,7 @@ backend/
 - 浏览量防重复机制（内存缓存）
 - 分页查询限制（最大 50 条/页）
 - 问题列表支持按创建时间、点赞热度、未解决状态排序，并支持标签筛选
+- 排行榜查询按积分分页，并通过复合索引降低排序与名次查询成本
 
 ## 安全措施
 

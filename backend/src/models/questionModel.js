@@ -39,6 +39,16 @@ function formatQuestionRow(row) {
   };
 }
 
+// 按用户聚合积分变化，避免同一事务内重复更新同一用户积分。
+function accumulatePointDelta(pointDeltaMap, userId, delta) {
+  if (!userId || !delta) {
+    return;
+  }
+
+  const currentDelta = pointDeltaMap.get(userId) || 0;
+  pointDeltaMap.set(userId, currentDelta + delta);
+}
+
 async function createQuestion(question) {
   const { title, content, tags, cover, authorId } = question;
   const connection = await pool.getConnection();
@@ -141,6 +151,54 @@ async function deleteQuestion(questionId) {
 
   try {
     await connection.beginTransaction();
+
+    const [questionRows] = await connection.execute(
+      'SELECT author_id, votes FROM questions WHERE id = ? LIMIT 1',
+      [questionId]
+    );
+    const question = questionRows[0];
+
+    if (!question) {
+      await connection.rollback();
+      return false;
+    }
+
+    const [answerRows] = await connection.execute(
+      `
+        SELECT author_id, votes, is_accepted
+        FROM answers
+        WHERE question_id = ?
+      `,
+      [questionId]
+    );
+
+    const pointDeltaMap = new Map();
+
+    // 删除问题时返还提问消耗，并回退该问题累计收到的点赞积分。
+    accumulatePointDelta(pointDeltaMap, question.author_id, -POINT_RULES.CREATE_QUESTION);
+    accumulatePointDelta(
+      pointDeltaMap,
+      question.author_id,
+      -Number(question.votes || 0) * POINT_RULES.LIKE_QUESTION
+    );
+
+    // 级联删除回答时，同时回退回答发布、回答获赞和回答被采纳对应的积分。
+    for (const answer of answerRows) {
+      accumulatePointDelta(pointDeltaMap, answer.author_id, -POINT_RULES.CREATE_ANSWER);
+      accumulatePointDelta(
+        pointDeltaMap,
+        answer.author_id,
+        -Number(answer.votes || 0) * POINT_RULES.LIKE_ANSWER
+      );
+
+      if (Number(answer.is_accepted) === 1) {
+        accumulatePointDelta(pointDeltaMap, answer.author_id, -POINT_RULES.ACCEPT_ANSWER);
+      }
+    }
+
+    for (const [userId, delta] of pointDeltaMap.entries()) {
+      await adjustUserPoints(connection, userId, delta);
+    }
 
     await connection.execute(
       `

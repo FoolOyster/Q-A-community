@@ -21,6 +21,17 @@ function formatAnswerRow(row) {
   };
 }
 
+function getAnswerRemovedPoints(answer) {
+  let points = -POINT_RULES.CREATE_ANSWER;
+  points -= Number(answer.voteCount || 0) * POINT_RULES.LIKE_ANSWER;
+
+  if (answer.isAccepted) {
+    points -= POINT_RULES.ACCEPT_ANSWER;
+  }
+
+  return points;
+}
+
 async function syncQuestionSolvedStatus(connection, questionId) {
   const [acceptedRows] = await connection.execute(
     `
@@ -230,9 +241,8 @@ async function deleteAnswer(answer) {
     const [result] = await connection.execute('DELETE FROM answers WHERE id = ?', [answer.id]);
 
     if (result.affectedRows > 0) {
-      if (answer.isAccepted) {
-        await adjustUserPoints(connection, answer.authorId, -POINT_RULES.ACCEPT_ANSWER);
-      }
+      // 删除回答时回退回答发布、回答获赞以及被采纳获得的积分。
+      await adjustUserPoints(connection, answer.authorId, getAnswerRemovedPoints(answer));
       await connection.execute(
         'UPDATE questions SET answer_count = IF(answer_count > 0, answer_count - 1, 0) WHERE id = ?',
         [answer.questionId]

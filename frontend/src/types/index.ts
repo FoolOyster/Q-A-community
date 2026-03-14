@@ -46,8 +46,19 @@ export interface Answer {
   authorId: number;
   authorName: string;
   voteCount: number;
+  commentCount: number;
   isAccepted: boolean;
   isLiked?: boolean; // 当前用户是否已点赞
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AnswerComment {
+  id: number;
+  answerId: number;
+  authorId: number;
+  authorName: string;
+  content: string;
   createdAt: string;
   updatedAt: string;
 }

@@ -17,6 +17,8 @@ tags:
     description: 问题接口
   - name: Answers
     description: 回答接口
+  - name: Comments
+    description: 评论接口
   - name: Votes
     description: 点赞接口
 paths:
@@ -406,6 +408,90 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
+
+  /api/answers/{answerId}/comments:
+    get:
+      tags: [Comments]
+      summary: 获取回答评论列表
+      description: 分页获取指定回答下的评论列表
+      parameters:
+        - $ref: '#/components/parameters/AnswerIdForComment'
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 10
+            minimum: 1
+            maximum: 10
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Comments]
+      summary: 创建回答评论
+      description: 登录用户对指定回答发表评论
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/AnswerIdForComment'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCommentRequest'
+      responses:
+        '201':
+          description: 创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateIdResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/comments/{id}:
+    delete:
+      tags: [Comments]
+      summary: 删除评论
+      description: 评论作者删除自己发布的评论
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CommentId'
+      responses:
+        '200':
+          description: 删除成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
     delete:
       tags: [Answers]
       summary: 删除回答
@@ -607,6 +693,20 @@ components:
       schema:
         type: integer
       description: 回答 ID
+    AnswerIdForComment:
+      in: path
+      name: answerId
+      required: true
+      schema:
+        type: integer
+      description: 回答 ID
+    CommentId:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: 评论 ID
 
   responses:
     BadRequest:
@@ -797,6 +897,9 @@ components:
         voteCount:
           type: integer
           example: 5
+        commentCount:
+          type: integer
+          example: 2
         isAccepted:
           type: boolean
           example: false
@@ -888,6 +991,39 @@ components:
       properties:
         content:
           type: string
+
+    CreateCommentRequest:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+          maxLength: 500
+
+    Comment:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        answerId:
+          type: integer
+          example: 1
+        authorId:
+          type: integer
+          example: 3
+        authorName:
+          type: string
+          example: comment_user
+        content:
+          type: string
+          example: 这个思路很实用。
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
 
     RegisterResponse:
       type: object
@@ -1087,3 +1223,22 @@ components:
         message:
           type: string
           example: 获取回答详情成功
+
+    CommentListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            list:
+              type: array
+              items:
+                $ref: '#/components/schemas/Comment'
+            pagination:
+              $ref: '#/components/schemas/Pagination'
+        message:
+          type: string
+          example: 获取评论列表成功

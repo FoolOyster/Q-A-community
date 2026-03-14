@@ -49,6 +49,7 @@ function formatAnswerRow(row) {
     authorId: row.author_id,
     authorName: row.author_name,
     voteCount: row.votes,
+    commentCount: Number(row.comment_count || 0),
     isAccepted: Boolean(row.is_accepted),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -250,6 +251,7 @@ async function listUserAnswers(userId, options = {}) {
         a.author_id,
         u.username AS author_name,
         a.votes,
+        a.comment_count,
         a.is_accepted,
         a.created_at,
         a.updated_at

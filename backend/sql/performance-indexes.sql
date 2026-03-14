@@ -23,3 +23,9 @@ ON `answers` (`author_id`, `created_at`);
 
 CREATE INDEX `idx_votes_user_created_at`
 ON `votes` (`user_id`, `created_at`);
+
+CREATE INDEX `idx_comments_answer_created_at`
+ON `comments` (`answer_id`, `created_at`);
+
+CREATE INDEX `idx_comments_author_created_at`
+ON `comments` (`author_id`, `created_at`);

@@ -8,6 +8,7 @@
 - ✅ 用户注册和登录（JWT 认证）
 - ✅ 发布问题（支持 Markdown、标签、封面）
 - ✅ 回答问题（支持 Markdown）
+- ✅ 回答评论（纯文本，分页加载）
 - ✅ 点赞/取消点赞（问题和回答）
 - ✅ 采纳回答（支持多答案采纳）
 - ✅ 个人中心（统计数据、我的问题、我的回答）
@@ -154,6 +155,11 @@ npm run dev
 - `POST /api/answers/:id/like` - 点赞回答
 - `DELETE /api/answers/:id/like` - 取消点赞回答
 
+### 评论接口
+- `GET /api/answers/:answerId/comments` - 获取回答评论列表
+- `POST /api/answers/:answerId/comments` - 创建回答评论
+- `DELETE /api/comments/:id` - 删除评论
+
 ### 个人中心接口
 - `GET /api/me/profile` - 获取个人信息
 - `GET /api/me/questions` - 获取我的问题列表
@@ -190,6 +196,7 @@ npm run dev
 ```bash
 cd backend
 npm run migrate-cover  # 添加 cover 字段
+npm run migrate-comments # 添加评论表和评论计数
 npm run optimize-db    # 优化数据库
 ```
 

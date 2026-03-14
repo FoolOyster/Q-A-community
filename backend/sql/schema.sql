@@ -43,6 +43,7 @@ CREATE TABLE IF NOT EXISTS `answers` (
   `question_id` BIGINT UNSIGNED NOT NULL COMMENT '问题ID',
   `author_id` BIGINT UNSIGNED NOT NULL COMMENT '回答者ID',
   `votes` INT NOT NULL DEFAULT 0 COMMENT '点赞数',
+  `comment_count` INT NOT NULL DEFAULT 0 COMMENT '评论数',
   `is_accepted` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否被采纳',
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
@@ -56,6 +57,22 @@ CREATE TABLE IF NOT EXISTS `answers` (
   CONSTRAINT `fk_answers_question_id` FOREIGN KEY (`question_id`) REFERENCES `questions` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_answers_author_id` FOREIGN KEY (`author_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='回答表';
+
+CREATE TABLE IF NOT EXISTS `comments` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '评论ID',
+  `answer_id` BIGINT UNSIGNED NOT NULL COMMENT '所属回答ID',
+  `author_id` BIGINT UNSIGNED NOT NULL COMMENT '评论作者ID',
+  `content` VARCHAR(500) NOT NULL COMMENT '评论内容',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_comments_answer_id` (`answer_id`),
+  KEY `idx_comments_author_id` (`author_id`),
+  KEY `idx_comments_answer_created_at` (`answer_id`, `created_at`),
+  KEY `idx_comments_author_created_at` (`author_id`, `created_at`),
+  CONSTRAINT `fk_comments_answer_id` FOREIGN KEY (`answer_id`) REFERENCES `answers` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_comments_author_id` FOREIGN KEY (`author_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='评论表';
 
 CREATE TABLE IF NOT EXISTS `votes` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '点赞ID',

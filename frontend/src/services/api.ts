@@ -122,6 +122,30 @@ export const answerApi = {
   },
 };
 
+// 评论相关接口
+export const commentApi = {
+  // 获取回答评论列表
+  getComments: (
+    answerId: number,
+    params?: {
+      page?: number;
+      pageSize?: number;
+    }
+  ) => {
+    return http.get(`/answers/${answerId}/comments`, { params });
+  },
+
+  // 创建评论
+  createComment: (answerId: number, data: { content: string }) => {
+    return http.post(`/answers/${answerId}/comments`, data);
+  },
+
+  // 删除评论
+  deleteComment: (commentId: number) => {
+    return http.delete(`/comments/${commentId}`);
+  },
+};
+
 // 个人中心相关接口
 export const userApi = {
   // 获取个人中心信息

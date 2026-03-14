@@ -12,6 +12,7 @@
 | `token` | `{{登录后自动赋值}}` | JWT token |
 | `questionId` | `1` | 问题 ID |
 | `answerId` | `1` | 回答 ID |
+| `commentId` | `1` | 评论 ID |
 
 ## 2. 公共请求头
 
@@ -30,6 +31,7 @@ Content-Type: application/json
 - 用户认证
 - 问题管理
 - 回答管理
+- 评论管理
 - 点赞管理
 
 ## 4. 测试顺序
@@ -66,6 +68,9 @@ Content-Type: application/json
   - 状态码为 `201`
   - `success = true`
   - `data.id` 存在
+
+- 创建后操作：
+  - 将 `data.id` 保存到环境变量 `commentId`
 
 ### 3）用户登录
 
@@ -261,9 +266,61 @@ Authorization: Bearer {{token}}
   - `message = "取消采纳回答成功"`
   - `data.isAccepted = false`
 
-## 4.5 点赞管理
+## 4.5 评论管理
 
-### 13）点赞问题
+### 13）获取回答评论列表
+
+- 名称：`获取回答评论列表`
+- 方法：`GET`
+- 地址：`{{baseUrl}}/api/answers/{{answerId}}/comments?page=1&pageSize=10`
+- 断言建议：
+  - 状态码为 `200`
+  - `success = true`
+  - `data.list` 为数组
+
+### 14）创建回答评论
+
+- 名称：`创建回答评论`
+- 方法：`POST`
+- 地址：`{{baseUrl}}/api/answers/{{answerId}}/comments`
+- 请求头：
+
+```http
+Authorization: Bearer {{token}}
+```
+
+- Body：
+
+```json
+{
+  "content": "这是一个测试评论。"
+}
+```
+
+- 断言建议：
+  - 状态码为 `201`
+  - `success = true`
+  - `data.id` 存在
+
+### 15）删除评论
+
+- 名称：`删除评论`
+- 方法：`DELETE`
+- 地址：`{{baseUrl}}/api/comments/{{commentId}}`
+- 请求头：
+
+```http
+Authorization: Bearer {{token}}
+```
+
+- 断言建议：
+  - 状态码为 `200`
+  - `success = true`
+  - `message = "评论删除成功"`
+
+## 4.6 点赞管理
+
+### 16）点赞问题
 
 - 名称：`点赞问题`
 - 方法：`POST`
@@ -281,7 +338,7 @@ Authorization: Bearer {{token}}
   - `data.isLiked = true`
   - `data.voteCount` 为数字
 
-### 14）取消问题点赞
+### 17）取消问题点赞
 
 - 名称：`取消问题点赞`
 - 方法：`DELETE`
@@ -299,7 +356,7 @@ Authorization: Bearer {{token}}
   - `data.isLiked = false`
   - `data.voteCount` 为数字
 
-### 15）点赞回答
+### 18）点赞回答
 
 - 名称：`点赞回答`
 - 方法：`POST`
@@ -317,7 +374,7 @@ Authorization: Bearer {{token}}
   - `data.isLiked = true`
   - `data.voteCount` 为数字
 
-### 16）取消回答点赞
+### 19）取消回答点赞
 
 - 名称：`取消回答点赞`
 - 方法：`DELETE`
@@ -335,9 +392,9 @@ Authorization: Bearer {{token}}
   - `data.isLiked = false`
   - `data.voteCount` 为数字
 
-## 4.6 清理数据
+## 4.7 清理数据
 
-### 17）删除回答
+### 20）删除回答
 
 - 名称：`删除回答`
 - 方法：`DELETE`
@@ -352,7 +409,7 @@ Authorization: Bearer {{token}}
   - 状态码为 `200`
   - `message = "回答删除成功"`
 
-### 18）删除问题
+### 21）删除问题
 
 - 名称：`删除问题`
 - 方法：`DELETE`

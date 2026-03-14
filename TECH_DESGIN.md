@@ -120,6 +120,12 @@ backend/
 - 取消回答点赞：-10 积分
 - 使用数据库事务保证积分操作的原子性
 
+### 评论系统
+- 支持对回答发表评论，评论内容使用纯文本存储
+- 评论列表按回答维度分页加载，默认每页 10 条
+- answers 表冗余 comment_count 字段，减少高频 COUNT 查询
+- comments 表使用 answer_id + created_at 索引优化列表查询
+
 ### Markdown 编辑器
 - 支持实时预览
 - 代码高亮（highlight.js）
@@ -143,7 +149,10 @@ backend/
 - id, title, content, tags (JSON), cover, author_id, views, answer_count, votes, is_solved, created_at, updated_at
 
 ### answers 表
-- id, question_id, content, author_id, votes, is_accepted, created_at, updated_at
+- id, question_id, content, author_id, votes, comment_count, is_accepted, created_at, updated_at
+
+### comments 表
+- id, answer_id, content, author_id, created_at, updated_at
 
 ### votes 表
 - id, user_id, target_type (question/answer), target_id, created_at

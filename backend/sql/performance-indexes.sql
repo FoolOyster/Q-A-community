@@ -29,3 +29,9 @@ ON `comments` (`answer_id`, `created_at`);
 
 CREATE INDEX `idx_comments_author_created_at`
 ON `comments` (`author_id`, `created_at`);
+
+CREATE INDEX `idx_notifications_user_created_at`
+ON `notifications` (`user_id`, `created_at`);
+
+CREATE INDEX `idx_notifications_user_is_read_created_at`
+ON `notifications` (`user_id`, `is_read`, `created_at`);

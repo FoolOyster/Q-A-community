@@ -172,3 +172,21 @@ export const userApi = {
     return http.get('/me/answers', { params });
   },
 };
+
+export const notificationApi = {
+  getNotifications: (params?: { page?: number; pageSize?: number }) => {
+    return http.get('/me/notifications', { params });
+  },
+
+  getUnreadCount: () => {
+    return http.get('/me/notifications/unread-count');
+  },
+
+  markAsRead: (id: number) => {
+    return http.post(`/notifications/${id}/read`);
+  },
+
+  markAllAsRead: () => {
+    return http.post('/me/notifications/read-all');
+  },
+};

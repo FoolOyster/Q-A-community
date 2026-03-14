@@ -392,9 +392,55 @@ Authorization: Bearer {{token}}
   - `data.isLiked = false`
   - `data.voteCount` 为数字
 
-## 4.7 清理数据
+## 4.7 通知管理
 
-### 20）删除回答
+### 20）获取通知列表
+
+- 名称：`获取通知列表`
+- 方法：`GET`
+- 地址：`{{baseUrl}}/api/me/notifications?page=1&pageSize=10`
+- 请求头：
+
+```http
+Authorization: Bearer {{token}}
+```
+
+### 21）获取未读通知数
+
+- 名称：`获取未读通知数`
+- 方法：`GET`
+- 地址：`{{baseUrl}}/api/me/notifications/unread-count`
+- 请求头：
+
+```http
+Authorization: Bearer {{token}}
+```
+
+### 22）标记单条通知已读
+
+- 名称：`标记单条通知已读`
+- 方法：`POST`
+- 地址：`{{baseUrl}}/api/notifications/1/read`
+- 请求头：
+
+```http
+Authorization: Bearer {{token}}
+```
+
+### 23）全部通知已读
+
+- 名称：`全部通知已读`
+- 方法：`POST`
+- 地址：`{{baseUrl}}/api/me/notifications/read-all`
+- 请求头：
+
+```http
+Authorization: Bearer {{token}}
+```
+
+## 4.8 清理数据
+
+### 24）删除回答
 
 - 名称：`删除回答`
 - 方法：`DELETE`
@@ -409,7 +455,7 @@ Authorization: Bearer {{token}}
   - 状态码为 `200`
   - `message = "回答删除成功"`
 
-### 21）删除问题
+### 25）删除问题
 
 - 名称：`删除问题`
 - 方法：`DELETE`

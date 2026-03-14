@@ -63,6 +63,7 @@ async function createAnswerHandler(req, res, next) {
       content: String(content).trim(),
       questionId,
       authorId: req.user.id || req.user.userId,
+      authorName: req.user.username,
     });
 
     return res.status(201).json({

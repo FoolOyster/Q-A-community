@@ -126,6 +126,13 @@ backend/
 - answers 表冗余 comment_count 字段，减少高频 COUNT 查询
 - comments 表使用 answer_id + created_at 索引优化列表查询
 
+### 通知系统
+- 有新回答时自动通知提问者
+- notifications 表存储通知内容、关联问题、关联回答和已读状态
+- 创建回答与创建通知放在同一事务中，保证业务一致性
+- Navbar 仅拉取未读通知数，通知页分页加载完整列表
+- 点击通知后自动标记已读并跳转问题详情页
+
 ### Markdown 编辑器
 - 支持实时预览
 - 代码高亮（highlight.js）

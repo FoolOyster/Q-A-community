@@ -63,6 +63,21 @@ export interface AnswerComment {
   updatedAt: string;
 }
 
+export interface NotificationItem {
+  id: number;
+  userId: number;
+  actorId: number | null;
+  actorName: string | null;
+  type: string;
+  title: string;
+  content: string;
+  relatedQuestionId: number | null;
+  relatedAnswerId: number | null;
+  isRead: boolean;
+  readAt: string | null;
+  createdAt: string;
+}
+
 // 分页信息
 export interface Pagination {
   page: number;

@@ -1,6 +1,7 @@
 const { pool } = require('../config/db');
 const { POINT_RULES } = require('../config/points');
 const { adjustUserPoints } = require('./userModel');
+const { createNotification } = require('./notificationModel');
 
 function formatAnswerRow(row) {
   if (!row) {
@@ -57,6 +58,22 @@ async function createAnswer(answer) {
   try {
     await connection.beginTransaction();
 
+    const [questionRows] = await connection.execute(
+      `
+        SELECT id, title, author_id
+        FROM questions
+        WHERE id = ?
+        LIMIT 1
+      `,
+      [answer.questionId]
+    );
+    const question = questionRows[0];
+
+    if (!question) {
+      await connection.rollback();
+      return null;
+    }
+
     const [result] = await connection.execute(
       `
         INSERT INTO answers (content, question_id, author_id)
@@ -70,6 +87,18 @@ async function createAnswer(answer) {
       [answer.questionId]
     );
     await adjustUserPoints(connection, answer.authorId, POINT_RULES.CREATE_ANSWER);
+
+    if (Number(question.author_id) !== Number(answer.authorId)) {
+      await createNotification(connection, {
+        userId: question.author_id,
+        actorId: answer.authorId,
+        type: 'new_answer',
+        title: '你的问题有了新回答',
+        content: `${answer.authorName} 回答了你的问题《${question.title}》`,
+        relatedQuestionId: question.id,
+        relatedAnswerId: result.insertId,
+      });
+    }
 
     await connection.commit();
     return result.insertId;

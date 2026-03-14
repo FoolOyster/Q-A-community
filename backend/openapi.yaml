@@ -19,6 +19,8 @@ tags:
     description: 回答接口
   - name: Comments
     description: 评论接口
+  - name: Notifications
+    description: 通知接口
   - name: Votes
     description: 点赞接口
 paths:
@@ -664,6 +666,88 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /api/me/notifications:
+    get:
+      tags: [Notifications]
+      summary: 获取通知列表
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 10
+            maximum: 20
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/me/notifications/unread-count:
+    get:
+      tags: [Notifications]
+      summary: 获取未读通知数
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnreadNotificationCountResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/me/notifications/read-all:
+    post:
+      tags: [Notifications]
+      summary: 全部通知已读
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarkAllNotificationsReadResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/notifications/{id}/read:
+    post:
+      tags: [Notifications]
+      summary: 标记单条通知已读
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/NotificationId'
+      responses:
+        '200':
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarkNotificationReadResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
 components:
   securitySchemes:
     bearerAuth:
@@ -707,6 +791,13 @@ components:
       schema:
         type: integer
       description: 评论 ID
+    NotificationId:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: 通知 ID
 
   responses:
     BadRequest:
@@ -1025,6 +1116,51 @@ components:
           type: string
           format: date-time
 
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        userId:
+          type: integer
+          example: 1
+        actorId:
+          type: integer
+          nullable: true
+          example: 2
+        actorName:
+          type: string
+          nullable: true
+          example: answer_user
+        type:
+          type: string
+          example: new_answer
+        title:
+          type: string
+          example: 你的问题有了新回答
+        content:
+          type: string
+          example: answer_user 回答了你的问题《Vue 3 如何封装 composable？》
+        relatedQuestionId:
+          type: integer
+          nullable: true
+          example: 1
+        relatedAnswerId:
+          type: integer
+          nullable: true
+          example: 3
+        isRead:
+          type: boolean
+          example: false
+        readAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
     RegisterResponse:
       type: object
       properties:
@@ -1242,3 +1378,73 @@ components:
         message:
           type: string
           example: 获取评论列表成功
+
+    NotificationListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            list:
+              type: array
+              items:
+                $ref: '#/components/schemas/Notification'
+            pagination:
+              $ref: '#/components/schemas/Pagination'
+        message:
+          type: string
+          example: 获取通知列表成功
+
+    UnreadNotificationCountResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            unreadCount:
+              type: integer
+              example: 3
+        message:
+          type: string
+          example: 获取未读通知数成功
+
+    MarkNotificationReadResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 1
+            isRead:
+              type: boolean
+              example: true
+        message:
+          type: string
+          example: 通知已标记为已读
+
+    MarkAllNotificationsReadResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            affectedCount:
+              type: integer
+              example: 5
+        message:
+          type: string
+          example: 全部通知已标记为已读

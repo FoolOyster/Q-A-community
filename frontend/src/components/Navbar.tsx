@@ -3,7 +3,7 @@ import { useAuth } from '../hooks/useAuth';
 import './Navbar.css';
 
 function Navbar() {
-  const { isAuthenticated, user, logout } = useAuth();
+  const { isAuthenticated, user, logout, unreadNotificationCount } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -30,6 +30,14 @@ function Navbar() {
       <div className="navbar-right">
         {isAuthenticated ? (
           <>
+            <Link to="/notifications" className="navbar-notification-link">
+              <span>通知</span>
+              {unreadNotificationCount > 0 && (
+                <span className="navbar-notification-badge">
+                  {unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
+                </span>
+              )}
+            </Link>
             <Link to="/profile" className="navbar-user">
               {user?.username} ({user?.points} 积分)
             </Link>

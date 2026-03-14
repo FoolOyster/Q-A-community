@@ -1,38 +1,233 @@
-# 问答社区项目结构
+# 问答社区
 
-当前仓库已按前后端分离方式整理：
+一个基于 React + Node.js + MySQL 的全栈问答社区项目，支持问题发布、回答、点赞、采纳等功能。
 
-- `backend/`：Node.js + Express 后端项目
-- `frontend/`：React + TypeScript + Vite 前端项目
-- `PRD.md`：产品需求文档
-- `TECH_DESGIN.md`：技术设计概要
-- `database.md`：数据库设计说明
-- `接口.md`：原始接口整理文档
+## 功能特性
 
-## 后端启动
+### 核心功能
+- ✅ 用户注册和登录（JWT 认证）
+- ✅ 发布问题（支持 Markdown、标签、封面）
+- ✅ 回答问题（支持 Markdown）
+- ✅ 点赞/取消点赞（问题和回答）
+- ✅ 采纳最佳回答
+- ✅ 个人中心（统计数据、我的问题、我的回答）
+- ✅ 积分系统（发布问题 +5、发布回答 +10、被采纳 +15）
 
-进入后端目录执行：
+### 技术亮点
+- 🎨 统一的蓝白主题设计
+- ✨ 流畅的动画效果
+- 📱 响应式布局（适配移动端）
+- 🔒 JWT 认证 + bcrypt 密码加密
+- 🚀 浏览量防重复机制（60秒冷却）
+- 💾 数据库事务保证数据一致性
+- 📝 Markdown 编辑器（实时预览、代码高亮）
 
+## 技术栈
+
+### 前端
+- React 18 + TypeScript
+- Vite 8.0
+- React Router DOM v6
+- Axios
+- react-markdown + remark-gfm + rehype-highlight
+
+### 后端
+- Node.js + Express 5.2
+- MySQL 8.0 + mysql2
+- JWT (jsonwebtoken)
+- bcrypt
+
+## 快速开始
+
+### 环境要求
+- Node.js >= 18
+- MySQL >= 8.0
+
+### 1. 克隆项目
+```bash
+git clone <repository-url>
+cd 问答社区
+```
+
+### 2. 配置数据库
+创建 MySQL 数据库：
+```sql
+CREATE DATABASE qa_community CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+### 3. 配置后端
 ```bash
 cd backend
-npm.cmd install
-npm.cmd run init-db
-npm.cmd run optimize-db
-npm.cmd start
+npm install
+
+# 复制环境变量配置文件
+cp .env.example .env
+
+# 编辑 .env 文件，配置数据库连接信息
+# DB_HOST=localhost
+# DB_USER=root
+# DB_PASSWORD=your_password
+# DB_NAME=qa_community
+# JWT_SECRET=your_jwt_secret
+# PORT=3000
+
+# 初始化数据库表
+npm run init-db
+
+# 启动后端服务
+npm start
 ```
 
-## 后端相关文档
+后端服务将在 http://localhost:3000 启动
 
-- `backend/后端接口文档.md`
-- `backend/openapi.yaml`
-- `backend/Apifox测试清单.md`
-
-## 前端启动
-
-进入前端目录执行：
-
+### 4. 配置前端
 ```bash
 cd frontend
-npm.cmd install
-npm.cmd run dev
+npm install
+
+# 启动前端开发服务器
+npm run dev
 ```
+
+前端服务将在 http://localhost:5173 启动
+
+### 5. 访问应用
+打开浏览器访问 http://localhost:5173
+
+默认测试账号：
+- 用户名：testuser
+- 密码：123456
+
+## 项目结构
+
+```
+问答社区/
+├── backend/                 # 后端项目
+│   ├── src/
+│   │   ├── config/         # 配置文件
+│   │   ├── controllers/    # 控制器
+│   │   ├── middleware/     # 中间件
+│   │   ├── models/         # 数据模型
+│   │   ├── routes/         # 路由
+│   │   └── app.js          # 应用入口
+│   ├── scripts/            # 数据库脚本
+│   └── package.json
+├── frontend/               # 前端项目
+│   ├── src/
+│   │   ├── components/    # 公共组件
+│   │   ├── contexts/      # React Context
+│   │   ├── hooks/         # 自定义 Hooks
+│   │   ├── lib/           # 工具库
+│   │   ├── pages/         # 页面组件
+│   │   ├── router/        # 路由配置
+│   │   ├── services/      # API 服务
+│   │   └── types/         # TypeScript 类型
+│   └── package.json
+├── PRD.md                  # 产品需求文档
+├── TECH_DESGIN.md          # 技术设计文档
+├── 接口.md                 # API 接口文档
+└── database.md             # 数据库设计文档
+```
+
+## API 接口
+
+### 认证接口
+- `POST /api/auth/register` - 用户注册
+- `POST /api/auth/login` - 用户登录
+
+### 问题接口
+- `GET /api/questions` - 获取问题列表
+- `GET /api/questions/:id` - 获取问题详情
+- `POST /api/questions` - 创建问题
+- `PUT /api/questions/:id` - 更新问题
+- `DELETE /api/questions/:id` - 删除问题
+- `POST /api/questions/:id/like` - 点赞问题
+- `DELETE /api/questions/:id/like` - 取消点赞问题
+
+### 回答接口
+- `GET /api/questions/:questionId/answers` - 获取回答列表
+- `GET /api/answers/:id` - 获取回答详情
+- `POST /api/questions/:questionId/answers` - 创建回答
+- `DELETE /api/answers/:id` - 删除回答
+- `POST /api/answers/:id/accept` - 采纳回答
+- `DELETE /api/answers/:id/accept` - 取消采纳回答
+- `POST /api/answers/:id/like` - 点赞回答
+- `DELETE /api/answers/:id/like` - 取消点赞回答
+
+### 个人中心接口
+- `GET /api/me/profile` - 获取个人信息
+- `GET /api/me/questions` - 获取我的问题列表
+- `GET /api/me/answers` - 获取我的回答列表
+
+详细接口文档请查看 [接口.md](./接口.md)
+
+## 功能截图
+
+### 首页
+- 问题列表展示
+- 支持搜索、标签筛选、排序
+
+### 问题详情页
+- 问题内容展示（Markdown 渲染）
+- 回答列表
+- 点赞、采纳功能
+
+### 发布问题页
+- Markdown 编辑器
+- 实时预览
+- 标签管理
+- 封面上传
+
+### 个人中心
+- 用户信息展示
+- 统计卡片（提问、回答、获赞、浏览、被采纳）
+- 我的问题列表
+- 我的回答列表
+
+## 开发说明
+
+### 数据库迁移
+```bash
+cd backend
+npm run migrate-cover  # 添加 cover 字段
+npm run optimize-db    # 优化数据库
+```
+
+### 代码规范
+- 前端使用 TypeScript 严格模式
+- 后端使用 ESLint 规范
+- Git 提交信息遵循 Conventional Commits
+
+### 已知问题
+- 浏览量统计使用内存缓存，服务器重启后会丢失
+- 文件上传功能尚未实现（封面图、头像）
+
+### 待改进功能
+- [ ] 文件上传（封面图、头像）
+- [ ] 评论功能
+- [ ] 通知系统
+- [ ] 搜索优化（全文搜索）
+- [ ] 缓存机制（Redis）
+- [ ] 单元测试和集成测试
+
+## 相关文档
+
+- [PRD.md](./PRD.md) - 产品需求文档
+- [TECH_DESGIN.md](./TECH_DESGIN.md) - 技术设计文档
+- [接口.md](./接口.md) - API 接口文档
+- [database.md](./database.md) - 数据库设计文档
+- [backend/后端接口文档.md](./backend/后端接口文档.md) - 后端详细接口文档
+- [backend/openapi.yaml](./backend/openapi.yaml) - OpenAPI 规范
+- [backend/Apifox测试清单.md](./backend/Apifox测试清单.md) - API 测试清单
+
+## 贡献指南
+
+欢迎提交 Issue 和 Pull Request！
+
+## 许可证
+
+MIT License
+
+## 联系方式
+
+如有问题，请提交 Issue 或联系项目维护者。

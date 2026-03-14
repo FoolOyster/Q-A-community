@@ -5,6 +5,9 @@ interface User {
   id: number;
   username: string;
   email: string;
+  avatar: string | null;
+  points: number;
+  createdAt: string;
 }
 
 interface AuthContextType {

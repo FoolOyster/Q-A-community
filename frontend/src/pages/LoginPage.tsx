@@ -4,7 +4,7 @@ import { useAuth } from '../hooks/useAuth';
 import http from '../lib/http';
 
 function LoginPage() {
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -17,7 +17,7 @@ function LoginPage() {
     setLoading(true);
 
     try {
-      const response = await http.post('/auth/login', { email, password });
+      const response = await http.post('/auth/login', { username, password });
       const { token, user } = response.data.data;
 
       login(token, user);
@@ -36,11 +36,11 @@ function LoginPage() {
       <form onSubmit={handleSubmit}>
         <div style={{ marginBottom: '15px' }}>
           <label>
-            邮箱:
+            用户名:
             <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
               required
               style={{ width: '100%', padding: '8px', marginTop: '5px' }}
             />

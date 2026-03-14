@@ -148,6 +148,8 @@ export function AskQuestionPage() {
   const [draft, setDraft] = useState<EditorDraft>(buildInitialDraft)
   const [isLoading, setIsLoading] = useState(Boolean(editingQuestionId))
   const [isSubmitting, setIsSubmitting] = useState(false)
+  // 控制右侧预览面板显隐，兼顾桌面双栏与移动端切换查看
+  const [isPreviewVisible, setIsPreviewVisible] = useState(true)
   const [saveMessage, setSaveMessage] = useState('')
   const [error, setError] = useState('')
 
@@ -589,19 +591,47 @@ export function AskQuestionPage() {
 
   return (
     <section className="page-card editor-page">
-      <div className="editor-page__topbar">
-        <div>
-          <span className="home-page__eyebrow">{isEditMode ? '编辑问题' : '发布问题'}</span>
-          <h1 className="page-title">{isEditMode ? '编辑你的问题' : '写下你的问题'}</h1>
-          <p className="page-desc">
-            参考文章编辑页的双栏布局，左侧维护基础信息，右侧专注 Markdown 编辑与实时预览。
-          </p>
-        </div>
-        <div className="editor-page__status">
-          {saveMessage ? <span className="editor-page__status-text">{saveMessage}</span> : null}
-          <button className="question-detail__button" type="button" onClick={handleSubmit} disabled={isSubmitting}>
-            {isSubmitting ? '保存中...' : isEditMode ? '更新问题' : '发布问题'}
+      <header className="editor-page__hero">
+        <div className="editor-page__hero-top">
+          <button className="editor-page__back-button" type="button" onClick={() => navigate(-1)}>
+            返回
           </button>
+          <div className="editor-page__hero-actions">
+            <button
+              className="editor-page__preview-toggle"
+              type="button"
+              onClick={() => setIsPreviewVisible((prev) => !prev)}
+            >
+              {isPreviewVisible ? '隐藏预览' : '显示预览'}
+            </button>
+            <button className="question-detail__button" type="button" onClick={handleSubmit} disabled={isSubmitting}>
+              {isSubmitting ? '保存中...' : isEditMode ? '更新问题' : '发布问题'}
+            </button>
+          </div>
+        </div>
+        <div className="editor-page__hero-body">
+          <div>
+            <span className="home-page__eyebrow">{isEditMode ? '编辑问题' : '发布问题'}</span>
+            <h1 className="page-title editor-page__hero-title">{isEditMode ? '写问题' : '提出问题'}</h1>
+            <p className="page-desc">
+              左侧维护标题、分类、标签与封面，右侧专注 Markdown 编辑和实时预览，整体交互贴近专业内容编辑器。
+            </p>
+          </div>
+          <div className="editor-page__status-card">
+            <span className="editor-page__status-label">当前状态</span>
+            <strong>{isEditMode ? '编辑已有问题' : '创建新问题'}</strong>
+            <span className="editor-page__status-text">{saveMessage || '内容会自动保存到本地草稿'}</span>
+          </div>
+        </div>
+      </header>
+
+      <div className="editor-page__topbar">
+        <div className="editor-page__topbar-title">
+          <strong>Markdown 编辑工作区</strong>
+          <span>{wordCount} 字符</span>
+        </div>
+        <div className="editor-page__topbar-actions">
+          <span className="editor-page__status-text">支持快捷键、自动保存、实时预览</span>
         </div>
       </div>
 
@@ -609,72 +639,59 @@ export function AskQuestionPage() {
 
       <div className="editor-page__layout">
         <aside className="editor-page__sidebar">
+          {/* 左侧信息区独立成卡片，贴近参考站“写文章”页的信息录入方式 */}
           <section className="editor-page__panel">
             <div className="editor-page__panel-header">
-              <strong>问题信息</strong>
-              <span>{isEditMode ? '更新模式' : '发布模式'}</span>
+              <strong>问题标题</strong>
+              <span>必填</span>
             </div>
-
-            <div className="editor-page__meta-grid editor-page__meta-grid--single">
-              <div className="auth-form__group">
-                <label className="auth-form__label" htmlFor="question-title">
-                  标题
-                </label>
-                <input
-                  id="question-title"
-                  className="auth-form__input"
-                  value={draft.title}
-                  onChange={(event) => updateDraft('title', event.target.value)}
-                  placeholder="请用一句话清晰描述你的问题"
-                />
-              </div>
-
-              <div className="auth-form__group">
-                <label className="auth-form__label" htmlFor="question-category">
-                  分类
-                </label>
-                <select
-                  id="question-category"
-                  className="editor-page__select"
-                  value={draft.category}
-                  onChange={(event) => updateDraft('category', event.target.value)}
-                >
-                  <option value="">请选择分类</option>
-                  {CATEGORIES.map((category) => (
-                    <option key={category} value={category}>
-                      {category}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="auth-form__group">
-                <label className="auth-form__label" htmlFor="question-tags">
-                  标签
-                </label>
-                <input
-                  id="question-tags"
-                  className="auth-form__input"
-                  value={draft.tagsInput}
-                  onChange={(event) => updateDraft('tagsInput', event.target.value)}
-                  placeholder="多个标签用逗号或空格分隔"
-                />
-              </div>
-
-              <div className="auth-form__group">
-                <label className="auth-form__label" htmlFor="question-cover">
-                  上传封面
-                </label>
-                <input
-                  id="question-cover"
-                  className="editor-page__file-input"
-                  type="file"
-                  accept="image/*"
-                  onChange={handleCoverUpload}
-                />
-              </div>
+            <div className="auth-form__group">
+              <input
+                id="question-title"
+                className="auth-form__input editor-page__title-input"
+                value={draft.title}
+                onChange={(event) => updateDraft('title', event.target.value)}
+                placeholder="输入问题标题..."
+              />
             </div>
+          </section>
 
+          <section className="editor-page__panel">
+            <div className="editor-page__panel-header">
+              <strong>问题分类</strong>
+              <span>单选</span>
+            </div>
+            <div className="auth-form__group">
+              <select
+                id="question-category"
+                className="editor-page__select"
+                value={draft.category}
+                onChange={(event) => updateDraft('category', event.target.value)}
+              >
+                <option value="">请选择分类</option>
+                {CATEGORIES.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </section>
+
+          <section className="editor-page__panel">
+            <div className="editor-page__panel-header">
+              <strong>问题标签</strong>
+              <span>可选</span>
+            </div>
+            <div className="auth-form__group">
+              <input
+                id="question-tags"
+                className="auth-form__input"
+                value={draft.tagsInput}
+                onChange={(event) => updateDraft('tagsInput', event.target.value)}
+                placeholder="用逗号分隔，如：React, TypeScript"
+              />
+            </div>
             {parsedTags.length > 0 ? (
               <div className="editor-page__tags-preview">
                 {parsedTags.map((tag) => (
@@ -684,7 +701,38 @@ export function AskQuestionPage() {
                 ))}
               </div>
             ) : null}
+          </section>
 
+          <section className="editor-page__panel">
+            <div className="editor-page__panel-header">
+              <strong>封面图片</strong>
+              <span>可选</span>
+            </div>
+            <div className="auth-form__group">
+              <label className="editor-page__upload-button" htmlFor="question-cover">
+                选择图片
+              </label>
+              <input
+                id="question-cover"
+                className="editor-page__file-input"
+                type="file"
+                accept="image/*"
+                onChange={handleCoverUpload}
+              />
+            </div>
+            <div className="auth-form__group">
+              <label className="auth-form__label" htmlFor="question-cover-url">
+                或手动输入图片地址
+              </label>
+              <input
+                id="question-cover-url"
+                className="auth-form__input"
+                value={draft.cover}
+                onChange={(event) => updateDraft('cover', event.target.value)}
+                placeholder="输入图片 URL..."
+              />
+            </div>
+            <p className="editor-page__cover-tip">支持 JPEG、PNG、WebP、GIF；当前会保存到问题封面字段。</p>
             {draft.cover ? (
               <div className="editor-page__cover-preview">
                 <img src={draft.cover} alt="问题封面预览" />
@@ -695,7 +743,7 @@ export function AskQuestionPage() {
           <section className="editor-page__panel">
             <div className="editor-page__panel-header">
               <strong>编辑器状态</strong>
-              <span>{wordCount} 字</span>
+              <span>{wordCount} 字符</span>
             </div>
             <div className="editor-page__helper-list">
               <span>• 自动保存：每 8 秒本地保存一次</span>
@@ -707,10 +755,10 @@ export function AskQuestionPage() {
         </aside>
 
         <div className="editor-page__workspace">
-          <section className="editor-page__panel">
+          <section className="editor-page__panel editor-page__panel--editor">
             <div className="editor-page__panel-header">
-              <strong>编辑区</strong>
-              <span>Markdown 编辑器</span>
+              <strong>编辑</strong>
+              <span>{wordCount} 字符</span>
             </div>
 
             <div className="editor-page__toolbar">
@@ -746,9 +794,11 @@ export function AskQuestionPage() {
             />
           </section>
 
-          <section className="editor-page__panel">
+          <section
+            className={`editor-page__panel editor-page__panel--preview${isPreviewVisible ? '' : ' is-hidden'}`}
+          >
             <div className="editor-page__panel-header">
-              <strong>实时预览</strong>
+              <strong>预览</strong>
               <span>与最终发布效果保持一致</span>
             </div>
             <div className="editor-page__preview">

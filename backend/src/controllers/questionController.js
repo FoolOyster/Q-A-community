@@ -106,6 +106,11 @@ async function listQuestionsHandler(req, res, next) {
   }
 }
 
+// 存储最近的浏览记录，防止短时间内重复计数
+// 格式: { 'questionId:userId/ip': timestamp }
+const recentViews = new Map();
+const VIEW_COOLDOWN = 60000; // 60秒内同一用户/IP不重复计数
+
 async function getQuestionDetailHandler(req, res, next) {
   try {
     const questionId = Number(req.params.id);
@@ -130,12 +135,37 @@ async function getQuestionDetailHandler(req, res, next) {
       });
     }
 
-    await incrementQuestionViews(questionId);
-    const latestQuestion = await getQuestionById(questionId, userId);
+    // 防止重复计数：使用用户ID或IP地址作为标识
+    const viewerIdentifier = userId || req.ip || req.connection.remoteAddress;
+    const viewKey = `${questionId}:${viewerIdentifier}`;
+    const now = Date.now();
+    const lastViewTime = recentViews.get(viewKey);
 
+    // 如果距离上次浏览超过冷却时间，则增加浏览量
+    if (!lastViewTime || now - lastViewTime > VIEW_COOLDOWN) {
+      await incrementQuestionViews(questionId);
+      recentViews.set(viewKey, now);
+
+      // 清理过期的记录（超过冷却时间的记录）
+      for (const [key, timestamp] of recentViews.entries()) {
+        if (now - timestamp > VIEW_COOLDOWN) {
+          recentViews.delete(key);
+        }
+      }
+
+      // 重新获取更新后的问题数据
+      const updatedQuestion = await getQuestionById(questionId, userId);
+      return res.json({
+        success: true,
+        data: updatedQuestion,
+        message: '获取问题详情成功',
+      });
+    }
+
+    // 在冷却时间内，直接返回当前数据，不增加浏览量
     return res.json({
       success: true,
-      data: latestQuestion,
+      data: question,
       message: '获取问题详情成功',
     });
   } catch (error) {

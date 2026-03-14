@@ -67,33 +67,33 @@ async function createQuestion(question) {
 }
 
 async function getQuestionById(questionId, userId = null) {
-  const [rows] = await pool.execute(
-    `
-      SELECT
-        q.id,
-        q.title,
-        q.content,
-        q.tags,
-        q.cover,
-        q.author_id,
-        u.username AS author_name,
-        q.views,
-        q.answer_count,
-        q.votes,
-        q.is_solved,
-        q.created_at,
-        q.updated_at,
-        ${userId ? `EXISTS(
-          SELECT 1 FROM votes v
-          WHERE v.user_id = ? AND v.target_type = 'question' AND v.target_id = q.id
-        ) AS is_liked` : '0 AS is_liked'}
-      FROM questions q
-      INNER JOIN users u ON q.author_id = u.id
-      WHERE q.id = ?
-      LIMIT 1
-    `,
-    userId ? [userId, questionId] : [questionId]
-  );
+  const sql = `
+    SELECT
+      q.id,
+      q.title,
+      q.content,
+      q.tags,
+      q.cover,
+      q.author_id,
+      u.username AS author_name,
+      q.views,
+      q.answer_count,
+      q.votes,
+      q.is_solved,
+      q.created_at,
+      q.updated_at,
+      ${userId ? `EXISTS(
+        SELECT 1 FROM votes v
+        WHERE v.user_id = ? AND v.target_type = 'question' AND v.target_id = q.id
+      ) AS is_liked` : '0 AS is_liked'}
+    FROM questions q
+    INNER JOIN users u ON q.author_id = u.id
+    WHERE q.id = ?
+    LIMIT 1
+  `;
+
+  const params = userId ? [userId, questionId] : [questionId];
+  const [rows] = await pool.execute(sql, params);
 
   return formatQuestionRow(rows[0]);
 }

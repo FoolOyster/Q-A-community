@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import http from '../lib/http';
+import { authApi } from '../services/api';
 
 function RegisterPage() {
   const [username, setUsername] = useState('');
@@ -18,10 +18,13 @@ function RegisterPage() {
     setLoading(true);
 
     try {
-      const response = await http.post('/auth/register', { username, email, password });
-      const { token, user } = response.data.data;
+      // 先注册
+      await authApi.register({ username, email, password });
 
       // 注册成功后自动登录
+      const loginResponse = await authApi.login({ username, password });
+      const { token, user } = loginResponse.data.data;
+
       login(token, user);
       navigate('/');
     } catch (err: any) {

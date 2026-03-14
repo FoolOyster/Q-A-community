@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import http from '../lib/http';
+import { authApi } from '../services/api';
 
 function LoginPage() {
   const [username, setUsername] = useState('');
@@ -17,7 +17,7 @@ function LoginPage() {
     setLoading(true);
 
     try {
-      const response = await http.post('/auth/login', { username, password });
+      const response = await authApi.login({ username, password });
       const { token, user } = response.data.data;
 
       login(token, user);

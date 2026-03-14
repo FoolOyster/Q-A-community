@@ -1,14 +1,6 @@
 import { createContext, useState, useEffect, ReactNode } from 'react';
 import axios from 'axios';
-
-interface User {
-  id: number;
-  username: string;
-  email: string;
-  avatar: string | null;
-  points: number;
-  createdAt: string;
-}
+import { User } from '../types';
 
 interface AuthContextType {
   user: User | null;

@@ -618,6 +618,25 @@
   flex-wrap: wrap;
 }
 
+.comments-more-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.comment-more-button {
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+}
+
+.comment-more-button:hover {
+  text-decoration: underline;
+}
+
 /* 加载和空状态 */
 .loading-state,
 .empty-state {

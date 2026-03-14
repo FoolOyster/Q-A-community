@@ -1,4 +1,5 @@
 const { pool } = require('../config/db');
+const MAX_RANKING_USERS = 30;
 
 function formatRankingRow(row) {
   if (!row) {
@@ -20,6 +21,16 @@ async function listPointsRanking(options = {}) {
   const safePage = Math.max(Number(page) || 1, 1);
   const safePageSize = Math.min(Math.max(Number(pageSize) || 10, 1), 20);
   const offset = (safePage - 1) * safePageSize;
+  const remainingCount = Math.max(MAX_RANKING_USERS - offset, 0);
+
+  if (remainingCount === 0) {
+    return {
+      list: [],
+      total: MAX_RANKING_USERS,
+    };
+  }
+
+  const finalLimit = Math.min(safePageSize, remainingCount);
 
   const [rows] = await pool.execute(
     `
@@ -38,15 +49,16 @@ async function listPointsRanking(options = {}) {
         ) + 1 AS rank_position
       FROM users u
       ORDER BY u.points DESC, u.created_at ASC, u.id ASC
-      LIMIT ${safePageSize} OFFSET ${offset}
+      LIMIT ${finalLimit} OFFSET ${offset}
     `
   );
 
   const [countRows] = await pool.execute('SELECT COUNT(*) AS total FROM users');
+  const total = Math.min(Number(countRows[0]?.total || 0), MAX_RANKING_USERS);
 
   return {
     list: rows.map(formatRankingRow),
-    total: Number(countRows[0]?.total || 0),
+    total,
   };
 }
 
@@ -73,7 +85,13 @@ async function getUserPointsRank(userId) {
     return null;
   }
 
-  return Number(rows[0].rank_position);
+  const rankPosition = Number(rows[0].rank_position);
+
+  if (rankPosition > MAX_RANKING_USERS) {
+    return null;
+  }
+
+  return rankPosition;
 }
 
 module.exports = {

@@ -5,6 +5,7 @@ async function listPointsRankingHandler(req, res, next) {
     const page = Math.max(Number(req.query.page) || 1, 1);
     const pageSize = Math.min(Math.max(Number(req.query.pageSize) || 10, 1), 20);
     const result = await listPointsRanking({ page, pageSize });
+    const maxPage = Math.max(Math.ceil(result.total / pageSize), 1);
     let myRank = null;
 
     if (req.user?.userId) {
@@ -17,7 +18,7 @@ async function listPointsRankingHandler(req, res, next) {
         list: result.list,
         myRank,
         pagination: {
-          page,
+          page: Math.min(page, maxPage),
           pageSize,
           total: result.total,
         },

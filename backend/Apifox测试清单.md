@@ -455,6 +455,7 @@ Authorization: Bearer {{token}}
 - 建议补充 2 个变体验证：
   - 未登录请求，断言 `data.myRank = null`
   - 登录请求，断言 `data.myRank` 为数字或 `null`
+  - 当数据量超过 30 个用户时，断言 `data.pagination.total = 30`
 
 ## 4.9 清理数据
 

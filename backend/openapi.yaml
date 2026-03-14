@@ -754,7 +754,7 @@ paths:
     get:
       tags: [Rankings]
       summary: 获取积分排行榜
-      description: 分页获取社区总积分排行榜。未登录时 myRank 为 null，登录后返回当前用户的积分名次。
+      description: 分页获取社区总积分排行榜，仅返回前 30 名用户。未登录时 myRank 为 null，登录后仅当前用户位于前 30 名时返回名次。
       parameters:
         - in: query
           name: page

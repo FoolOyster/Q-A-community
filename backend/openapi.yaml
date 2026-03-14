@@ -178,7 +178,7 @@ paths:
     get:
       tags: [Questions]
       summary: 获取问题列表
-      description: 支持分页、关键字搜索、标签筛选和排序
+      description: 支持分页、关键字搜索、标签筛选和排序。latest 按创建时间倒序；hot 按点赞数倒序；unanswered 优先展示未解决问题，通常配合 status=unsolved 使用。
       parameters:
         - in: query
           name: page
@@ -248,7 +248,7 @@ paths:
     get:
       tags: [Questions]
       summary: 获取问题详情
-      description: 根据问题 ID 获取问题详情，成功访问后浏览量加 1
+      description: 根据问题 ID 获取问题详情，成功访问后浏览量加 1。登录时返回 isLiked。
       parameters:
         - $ref: '#/components/parameters/QuestionId'
       responses:
@@ -319,7 +319,7 @@ paths:
     get:
       tags: [Answers]
       summary: 获取问题回答列表
-      description: 获取指定问题下的回答列表，支持分页和排序
+      description: 获取指定问题下的回答列表，支持分页和排序。登录时返回 isLiked。
       parameters:
         - $ref: '#/components/parameters/QuestionIdForAnswer'
         - in: query
@@ -384,7 +384,7 @@ paths:
     get:
       tags: [Answers]
       summary: 获取回答详情
-      description: 根据回答 ID 获取单个回答详情
+      description: 根据回答 ID 获取单个回答详情。登录时返回 isLiked。
       parameters:
         - $ref: '#/components/parameters/AnswerId'
       responses:
@@ -437,7 +437,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DeleteResponse'
+                $ref: '#/components/schemas/AcceptAnswerResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -460,7 +460,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DeleteResponse'
+                $ref: '#/components/schemas/AcceptAnswerResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -474,7 +474,7 @@ paths:
     post:
       tags: [Votes]
       summary: 点赞问题
-      description: 当前登录用户给问题点赞
+      description: 当前登录用户给问题点赞，返回最新点赞状态和点赞数
       security:
         - bearerAuth: []
       parameters:
@@ -485,7 +485,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DeleteResponse'
+                $ref: '#/components/schemas/VoteActionResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -501,7 +501,7 @@ paths:
     delete:
       tags: [Votes]
       summary: 取消问题点赞
-      description: 当前登录用户取消对问题的点赞
+      description: 当前登录用户取消对问题的点赞，返回最新点赞状态和点赞数
       security:
         - bearerAuth: []
       parameters:
@@ -512,7 +512,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DeleteResponse'
+                $ref: '#/components/schemas/VoteActionResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -524,7 +524,7 @@ paths:
     post:
       tags: [Votes]
       summary: 点赞回答
-      description: 当前登录用户给回答点赞
+      description: 当前登录用户给回答点赞，返回最新点赞状态和点赞数
       security:
         - bearerAuth: []
       parameters:
@@ -535,7 +535,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DeleteResponse'
+                $ref: '#/components/schemas/VoteActionResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -551,7 +551,7 @@ paths:
     delete:
       tags: [Votes]
       summary: 取消回答点赞
-      description: 当前登录用户取消对回答的点赞
+      description: 当前登录用户取消对回答的点赞，返回最新点赞状态和点赞数
       security:
         - bearerAuth: []
       parameters:
@@ -562,7 +562,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DeleteResponse'
+                $ref: '#/components/schemas/VoteActionResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -754,6 +754,9 @@ components:
         isSolved:
           type: boolean
           example: false
+        isLiked:
+          type: boolean
+          example: false
         createdAt:
           type: string
           format: date-time
@@ -787,6 +790,9 @@ components:
           type: integer
           example: 5
         isAccepted:
+          type: boolean
+          example: false
+        isLiked:
           type: boolean
           example: false
         createdAt:
@@ -954,6 +960,63 @@ components:
         message:
           type: string
           example: 操作成功
+
+    VoteActionPayload:
+      type: object
+      properties:
+        targetId:
+          type: integer
+          example: 1
+        targetType:
+          type: string
+          enum: [question, answer]
+          example: question
+        isLiked:
+          type: boolean
+          example: true
+        voteCount:
+          type: integer
+          example: 4
+
+    VoteActionResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          $ref: '#/components/schemas/VoteActionPayload'
+        message:
+          type: string
+          example: 点赞成功
+
+    AcceptAnswerPayload:
+      type: object
+      properties:
+        answerId:
+          type: integer
+          example: 1
+        questionId:
+          type: integer
+          example: 1
+        isAccepted:
+          type: boolean
+          example: true
+        isSolved:
+          type: boolean
+          example: true
+
+    AcceptAnswerResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          $ref: '#/components/schemas/AcceptAnswerPayload'
+        message:
+          type: string
+          example: 采纳回答成功
 
     QuestionListResponse:
       type: object

@@ -131,6 +131,11 @@ Authorization: Bearer {{token}}
   - `success = true`
   - `data.list` 为数组
 
+- 建议补充 3 个变体验证：
+  - `{{baseUrl}}/api/questions?page=1&pageSize=10&sortBy=hot`
+  - `{{baseUrl}}/api/questions?page=1&pageSize=10&sortBy=unanswered&status=unsolved`
+  - `{{baseUrl}}/api/questions?page=1&pageSize=10&tag=Node.js`
+
 ### 6）获取问题详情
 
 - 名称：`获取问题详情`
@@ -230,6 +235,8 @@ Authorization: Bearer {{token}}
   - 状态码为 `200`
   - `success = true`
   - `message = "采纳回答成功"`
+  - `data.isAccepted = true`
+  - `data.isSolved = true`
 
 ### 12）取消采纳回答
 
@@ -246,6 +253,7 @@ Authorization: Bearer {{token}}
   - 状态码为 `200`
   - `success = true`
   - `message = "取消采纳回答成功"`
+  - `data.isAccepted = false`
 
 ## 4.5 点赞管理
 
@@ -264,6 +272,8 @@ Authorization: Bearer {{token}}
   - 状态码为 `200`
   - `success = true`
   - `message = "点赞成功"`
+  - `data.isLiked = true`
+  - `data.voteCount` 为数字
 
 ### 14）取消问题点赞
 
@@ -280,6 +290,8 @@ Authorization: Bearer {{token}}
   - 状态码为 `200`
   - `success = true`
   - `message = "取消点赞成功"`
+  - `data.isLiked = false`
+  - `data.voteCount` 为数字
 
 ### 15）点赞回答
 
@@ -296,6 +308,8 @@ Authorization: Bearer {{token}}
   - 状态码为 `200`
   - `success = true`
   - `message = "点赞成功"`
+  - `data.isLiked = true`
+  - `data.voteCount` 为数字
 
 ### 16）取消回答点赞
 
@@ -312,6 +326,8 @@ Authorization: Bearer {{token}}
   - 状态码为 `200`
   - `success = true`
   - `message = "取消点赞成功"`
+  - `data.isLiked = false`
+  - `data.voteCount` 为数字
 
 ## 4.6 清理数据
 

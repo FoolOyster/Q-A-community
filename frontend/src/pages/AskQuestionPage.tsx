@@ -5,12 +5,14 @@ import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
 import { questionApi } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
+import { useDialog } from '../hooks/useDialog';
 import './AskQuestionPage.css';
 import 'highlight.js/styles/github.css';
 
 function AskQuestionPage() {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
+  const { showAlert } = useDialog();
   const [searchParams] = useSearchParams();
   const questionId = searchParams.get('questionId');
   const isEditMode = !!questionId;
@@ -144,11 +146,19 @@ function AskQuestionPage() {
 
       if (isEditMode && questionId) {
         await questionApi.updateQuestion(Number(questionId), data);
-        alert('更新成功');
+        await showAlert({
+          title: '更新成功',
+          message: '问题内容已更新。',
+          variant: 'success',
+        });
         navigate(`/questions/${questionId}`);
       } else {
         const response = await questionApi.createQuestion(data);
-        alert('发布成功');
+        await showAlert({
+          title: '发布成功',
+          message: '问题已成功发布。',
+          variant: 'success',
+        });
         navigate(`/questions/${response.data.data.id}`);
       }
     } catch (err: any) {

@@ -5,6 +5,7 @@ import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
 import { questionApi, answerApi, commentApi } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
+import { useDialog } from '../hooks/useDialog';
 import type { Question, Answer, AnswerComment, AnswerSortBy, SortDirection } from '../types';
 import './QuestionDetailPage.css';
 import 'highlight.js/styles/github.css';
@@ -42,6 +43,7 @@ function QuestionDetailPage() {
   const { questionId } = useParams<{ questionId: string }>();
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
+  const { showAlert, showConfirm } = useDialog();
 
   const [question, setQuestion] = useState<Question | null>(null);
   const [answers, setAnswers] = useState<Answer[]>([]);
@@ -197,7 +199,11 @@ function QuestionDetailPage() {
         loading: false,
       }));
       if (showError) {
-        alert(err.response?.data?.message || '加载评论失败');
+        await showAlert({
+          title: '加载失败',
+          message: err.response?.data?.message || '加载评论失败',
+          variant: 'error',
+        });
       } else {
         console.error('加载评论失败:', err);
       }
@@ -242,20 +248,41 @@ function QuestionDetailPage() {
         });
       }
     } catch (err: any) {
-      alert(err.response?.data?.message || '操作失败');
+      await showAlert({
+        title: '操作失败',
+        message: err.response?.data?.message || '操作失败',
+        variant: 'error',
+      });
     }
   };
 
   // 删除问题
   const handleDelete = async () => {
-    if (!questionId || !window.confirm('确定要删除这个问题吗？')) return;
+    if (!questionId) return;
+
+    const confirmed = await showConfirm({
+      title: '删除问题',
+      message: '确定要删除这个问题吗？删除后将同时移除相关回答和点赞数据。',
+      variant: 'warning',
+      confirmText: '确认删除',
+    });
+
+    if (!confirmed) return;
 
     try {
       await questionApi.deleteQuestion(Number(questionId));
-      alert('删除成功');
+      await showAlert({
+        title: '删除成功',
+        message: '问题已删除。',
+        variant: 'success',
+      });
       navigate('/');
     } catch (err: any) {
-      alert(err.response?.data?.message || '删除失败');
+      await showAlert({
+        title: '删除失败',
+        message: err.response?.data?.message || '删除失败',
+        variant: 'error',
+      });
     }
   };
 
@@ -269,7 +296,11 @@ function QuestionDetailPage() {
     }
 
     if (!answerContent.trim()) {
-      alert('请输入回答内容');
+      await showAlert({
+        title: '内容不能为空',
+        message: '请输入回答内容。',
+        variant: 'warning',
+      });
       return;
     }
 
@@ -283,9 +314,17 @@ function QuestionDetailPage() {
       setAnswersPage(1);
       await loadAnswers();
       await loadQuestion();
-      alert('回答成功');
+      await showAlert({
+        title: '回答成功',
+        message: '你的回答已成功发布。',
+        variant: 'success',
+      });
     } catch (err: any) {
-      alert(err.response?.data?.message || '回答失败');
+      await showAlert({
+        title: '回答失败',
+        message: err.response?.data?.message || '回答失败',
+        variant: 'error',
+      });
     } finally {
       setSubmitting(false);
     }
@@ -298,7 +337,11 @@ function QuestionDetailPage() {
       await loadAnswers();
       await loadQuestion();
     } catch (err: any) {
-      alert(err.response?.data?.message || '采纳失败');
+      await showAlert({
+        title: '采纳失败',
+        message: err.response?.data?.message || '采纳失败',
+        variant: 'error',
+      });
     }
   };
 
@@ -309,13 +352,24 @@ function QuestionDetailPage() {
       await loadAnswers();
       await loadQuestion();
     } catch (err: any) {
-      alert(err.response?.data?.message || '取消采纳失败');
+      await showAlert({
+        title: '取消采纳失败',
+        message: err.response?.data?.message || '取消采纳失败',
+        variant: 'error',
+      });
     }
   };
 
   // 删除回答
   const handleDeleteAnswer = async (answerId: number) => {
-    if (!window.confirm('确定要删除这个回答吗？')) return;
+    const confirmed = await showConfirm({
+      title: '删除回答',
+      message: '确定要删除这个回答吗？',
+      variant: 'warning',
+      confirmText: '确认删除',
+    });
+
+    if (!confirmed) return;
 
     try {
       await answerApi.deleteAnswer(answerId);
@@ -326,9 +380,17 @@ function QuestionDetailPage() {
         await loadAnswers();
       }
       await loadQuestion();
-      alert('删除成功');
+      await showAlert({
+        title: '删除成功',
+        message: '回答已删除。',
+        variant: 'success',
+      });
     } catch (err: any) {
-      alert(err.response?.data?.message || '删除失败');
+      await showAlert({
+        title: '删除失败',
+        message: err.response?.data?.message || '删除失败',
+        variant: 'error',
+      });
     }
   };
 
@@ -350,7 +412,11 @@ function QuestionDetailPage() {
       }
       await loadAnswers();
     } catch (err: any) {
-      alert(err.response?.data?.message || '操作失败');
+      await showAlert({
+        title: '操作失败',
+        message: err.response?.data?.message || '操作失败',
+        variant: 'error',
+      });
     }
   };
 
@@ -383,7 +449,11 @@ function QuestionDetailPage() {
     const content = currentState.input.trim();
 
     if (!content) {
-      alert('请输入评论内容');
+      await showAlert({
+        title: '内容不能为空',
+        message: '请输入评论内容。',
+        variant: 'warning',
+      });
       return;
     }
 
@@ -406,12 +476,23 @@ function QuestionDetailPage() {
         ...state,
         submitting: false,
       }));
-      alert(err.response?.data?.message || '评论失败');
+      await showAlert({
+        title: '评论失败',
+        message: err.response?.data?.message || '评论失败',
+        variant: 'error',
+      });
     }
   };
 
   const handleDeleteComment = async (answerId: number, commentId: number) => {
-    if (!window.confirm('确定要删除这条评论吗？')) {
+    const confirmed = await showConfirm({
+      title: '删除评论',
+      message: '确定要删除这条评论吗？',
+      variant: 'warning',
+      confirmText: '确认删除',
+    });
+
+    if (!confirmed) {
       return;
     }
 
@@ -428,7 +509,11 @@ function QuestionDetailPage() {
       await loadComments(answerId, nextPage, true, false, nextVisibleCount);
       updateAnswerCommentCount(answerId, -1);
     } catch (err: any) {
-      alert(err.response?.data?.message || '删除评论失败');
+      await showAlert({
+        title: '删除评论失败',
+        message: err.response?.data?.message || '删除评论失败',
+        variant: 'error',
+      });
     }
   };
 

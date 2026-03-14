@@ -39,7 +39,7 @@ async function createVote(userId, targetType, targetId) {
         'UPDATE questions SET votes = votes + 1 WHERE id = ?',
         [targetId]
       );
-      if (targetRows[0]) {
+      if (targetRows[0] && Number(targetRows[0].author_id) !== Number(userId)) {
         await adjustUserPoints(connection, targetRows[0].author_id, POINT_RULES.LIKE_QUESTION);
       }
     } else {
@@ -51,7 +51,7 @@ async function createVote(userId, targetType, targetId) {
         'UPDATE answers SET votes = votes + 1 WHERE id = ?',
         [targetId]
       );
-      if (targetRows[0]) {
+      if (targetRows[0] && Number(targetRows[0].author_id) !== Number(userId)) {
         await adjustUserPoints(connection, targetRows[0].author_id, POINT_RULES.LIKE_ANSWER);
       }
     }
@@ -90,7 +90,7 @@ async function removeVote(userId, targetType, targetId) {
           'UPDATE questions SET votes = IF(votes > 0, votes - 1, 0) WHERE id = ?',
           [targetId]
         );
-        if (targetRows[0]) {
+        if (targetRows[0] && Number(targetRows[0].author_id) !== Number(userId)) {
           await adjustUserPoints(connection, targetRows[0].author_id, -POINT_RULES.LIKE_QUESTION);
         }
       } else {
@@ -102,7 +102,7 @@ async function removeVote(userId, targetType, targetId) {
           'UPDATE answers SET votes = IF(votes > 0, votes - 1, 0) WHERE id = ?',
           [targetId]
         );
-        if (targetRows[0]) {
+        if (targetRows[0] && Number(targetRows[0].author_id) !== Number(userId)) {
           await adjustUserPoints(connection, targetRows[0].author_id, -POINT_RULES.LIKE_ANSWER);
         }
       }

@@ -25,9 +25,9 @@ function formatAnswerRow(row) {
 
 function getAnswerRemovedPoints(answer) {
   let points = -POINT_RULES.CREATE_ANSWER;
-  points -= Number(answer.voteCount || 0) * POINT_RULES.LIKE_ANSWER;
+  points -= Number(answer.eligibleLikeCount || 0) * POINT_RULES.LIKE_ANSWER;
 
-  if (answer.isAccepted) {
+  if (answer.isAccepted && answer.receivedAcceptPoints !== false) {
     points -= POINT_RULES.ACCEPT_ANSWER;
   }
 
@@ -86,7 +86,9 @@ async function createAnswer(answer) {
       'UPDATE questions SET answer_count = answer_count + 1 WHERE id = ?',
       [answer.questionId]
     );
-    await adjustUserPoints(connection, answer.authorId, POINT_RULES.CREATE_ANSWER);
+    if (Number(question.author_id) !== Number(answer.authorId)) {
+      await adjustUserPoints(connection, answer.authorId, POINT_RULES.CREATE_ANSWER);
+    }
 
     if (Number(question.author_id) !== Number(answer.authorId)) {
       await createNotification(connection, {
@@ -210,7 +212,18 @@ async function acceptAnswer(answerId) {
     await connection.beginTransaction();
 
     const [answerRows] = await connection.execute(
-      'SELECT id, question_id, author_id, is_accepted FROM answers WHERE id = ? LIMIT 1',
+      `
+        SELECT
+          a.id,
+          a.question_id,
+          a.author_id,
+          a.is_accepted,
+          q.author_id AS question_author_id
+        FROM answers a
+        INNER JOIN questions q ON q.id = a.question_id
+        WHERE a.id = ?
+        LIMIT 1
+      `,
       [answerId]
     );
 
@@ -223,7 +236,10 @@ async function acceptAnswer(answerId) {
 
     await connection.execute('UPDATE answers SET is_accepted = 1 WHERE id = ?', [answerId]);
     await connection.execute('UPDATE questions SET is_solved = 1 WHERE id = ?', [answer.question_id]);
-    if (Number(answer.is_accepted) === 0) {
+    if (
+      Number(answer.is_accepted) === 0 &&
+      Number(answer.author_id) !== Number(answer.question_author_id)
+    ) {
       await adjustUserPoints(connection, answer.author_id, POINT_RULES.ACCEPT_ANSWER);
     }
 
@@ -244,7 +260,18 @@ async function unacceptAnswer(answerId) {
     await connection.beginTransaction();
 
     const [answerRows] = await connection.execute(
-      'SELECT id, question_id, author_id, is_accepted FROM answers WHERE id = ? LIMIT 1',
+      `
+        SELECT
+          a.id,
+          a.question_id,
+          a.author_id,
+          a.is_accepted,
+          q.author_id AS question_author_id
+        FROM answers a
+        INNER JOIN questions q ON q.id = a.question_id
+        WHERE a.id = ?
+        LIMIT 1
+      `,
       [answerId]
     );
 
@@ -256,7 +283,10 @@ async function unacceptAnswer(answerId) {
     }
 
     await connection.execute('UPDATE answers SET is_accepted = 0 WHERE id = ?', [answerId]);
-    if (Number(answer.is_accepted) === 1) {
+    if (
+      Number(answer.is_accepted) === 1 &&
+      Number(answer.author_id) !== Number(answer.question_author_id)
+    ) {
       await adjustUserPoints(connection, answer.author_id, -POINT_RULES.ACCEPT_ANSWER);
     }
     await syncQuestionSolvedStatus(connection, answer.question_id);
@@ -277,6 +307,27 @@ async function deleteAnswer(answer) {
   try {
     await connection.beginTransaction();
 
+    const [metaRows] = await connection.execute(
+      `
+        SELECT
+          a.author_id,
+          q.author_id AS question_author_id,
+          (
+            SELECT COUNT(*)
+            FROM votes v
+            WHERE v.target_type = 'answer'
+              AND v.target_id = a.id
+              AND v.user_id <> a.author_id
+          ) AS eligible_like_count
+        FROM answers a
+        INNER JOIN questions q ON q.id = a.question_id
+        WHERE a.id = ?
+        LIMIT 1
+      `,
+      [answer.id]
+    );
+    const answerMeta = metaRows[0];
+
     await connection.execute(
       'DELETE FROM votes WHERE target_type = ? AND target_id = ?',
       ['answer', answer.id]
@@ -286,7 +337,16 @@ async function deleteAnswer(answer) {
 
     if (result.affectedRows > 0) {
       // 删除回答时回退回答发布、回答获赞以及被采纳获得的积分。
-      await adjustUserPoints(connection, answer.authorId, getAnswerRemovedPoints(answer));
+      await adjustUserPoints(
+        connection,
+        answer.authorId,
+        getAnswerRemovedPoints({
+          ...answer,
+          eligibleLikeCount: Number(answerMeta?.eligible_like_count || 0),
+          receivedAcceptPoints:
+            Number(answer.authorId) !== Number(answerMeta?.question_author_id || 0),
+        })
+      );
       await connection.execute(
         'UPDATE questions SET answer_count = IF(answer_count > 0, answer_count - 1, 0) WHERE id = ?',
         [answer.questionId]

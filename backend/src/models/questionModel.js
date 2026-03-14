@@ -153,7 +153,20 @@ async function deleteQuestion(questionId) {
     await connection.beginTransaction();
 
     const [questionRows] = await connection.execute(
-      'SELECT author_id, votes FROM questions WHERE id = ? LIMIT 1',
+      `
+        SELECT
+          q.author_id,
+          (
+            SELECT COUNT(*)
+            FROM votes v
+            WHERE v.target_type = 'question'
+              AND v.target_id = q.id
+              AND v.user_id <> q.author_id
+          ) AS eligible_like_count
+        FROM questions q
+        WHERE q.id = ?
+        LIMIT 1
+      `,
       [questionId]
     );
     const question = questionRows[0];
@@ -165,9 +178,18 @@ async function deleteQuestion(questionId) {
 
     const [answerRows] = await connection.execute(
       `
-        SELECT author_id, votes, is_accepted
-        FROM answers
-        WHERE question_id = ?
+        SELECT
+          a.author_id,
+          a.is_accepted,
+          (
+            SELECT COUNT(*)
+            FROM votes v
+            WHERE v.target_type = 'answer'
+              AND v.target_id = a.id
+              AND v.user_id <> a.author_id
+          ) AS eligible_like_count
+        FROM answers a
+        WHERE a.question_id = ?
       `,
       [questionId]
     );
@@ -179,19 +201,24 @@ async function deleteQuestion(questionId) {
     accumulatePointDelta(
       pointDeltaMap,
       question.author_id,
-      -Number(question.votes || 0) * POINT_RULES.LIKE_QUESTION
+      -Number(question.eligible_like_count || 0) * POINT_RULES.LIKE_QUESTION
     );
 
     // 级联删除回答时，同时回退回答发布、回答获赞和回答被采纳对应的积分。
     for (const answer of answerRows) {
-      accumulatePointDelta(pointDeltaMap, answer.author_id, -POINT_RULES.CREATE_ANSWER);
+      if (Number(answer.author_id) !== Number(question.author_id)) {
+        accumulatePointDelta(pointDeltaMap, answer.author_id, -POINT_RULES.CREATE_ANSWER);
+      }
       accumulatePointDelta(
         pointDeltaMap,
         answer.author_id,
-        -Number(answer.votes || 0) * POINT_RULES.LIKE_ANSWER
+        -Number(answer.eligible_like_count || 0) * POINT_RULES.LIKE_ANSWER
       );
 
-      if (Number(answer.is_accepted) === 1) {
+      if (
+        Number(answer.is_accepted) === 1 &&
+        Number(answer.author_id) !== Number(question.author_id)
+      ) {
         accumulatePointDelta(pointDeltaMap, answer.author_id, -POINT_RULES.ACCEPT_ANSWER);
       }
     }

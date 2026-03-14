@@ -6,7 +6,7 @@ function formatRankingRow(row) {
   }
 
   return {
-    rank: Number(row.rank),
+    rank: Number(row.rank_position),
     id: row.id,
     username: row.username,
     avatar: row.avatar,
@@ -24,23 +24,20 @@ async function listPointsRanking(options = {}) {
   const [rows] = await pool.execute(
     `
       SELECT
-        ranked.id,
-        ranked.username,
-        ranked.avatar,
-        ranked.points,
-        ranked.created_at,
-        ranked.rank
-      FROM (
-        SELECT
-          u.id,
-          u.username,
-          u.avatar,
-          u.points,
-          u.created_at,
-          ROW_NUMBER() OVER (ORDER BY u.points DESC, u.created_at ASC, u.id ASC) AS rank
-        FROM users u
-      ) ranked
-      ORDER BY ranked.points DESC, ranked.created_at ASC, ranked.id ASC
+        u.id,
+        u.username,
+        u.avatar,
+        u.points,
+        u.created_at,
+        (
+          SELECT COUNT(*)
+          FROM users u2
+          WHERE u2.points > u.points
+             OR (u2.points = u.points AND u2.created_at < u.created_at)
+             OR (u2.points = u.points AND u2.created_at = u.created_at AND u2.id < u.id)
+        ) + 1 AS rank_position
+      FROM users u
+      ORDER BY u.points DESC, u.created_at ASC, u.id ASC
       LIMIT ${safePageSize} OFFSET ${offset}
     `
   );
@@ -64,7 +61,7 @@ async function getUserPointsRank(userId) {
           WHERE ranked_user.points > current_user.points
              OR (ranked_user.points = current_user.points AND ranked_user.created_at < current_user.created_at)
              OR (ranked_user.points = current_user.points AND ranked_user.created_at = current_user.created_at AND ranked_user.id < current_user.id)
-        ) + 1 AS rank
+        ) + 1 AS rank_position
       FROM users current_user
       WHERE current_user.id = ?
       LIMIT 1
@@ -76,7 +73,7 @@ async function getUserPointsRank(userId) {
     return null;
   }
 
-  return Number(rows[0].rank);
+  return Number(rows[0].rank_position);
 }
 
 module.exports = {

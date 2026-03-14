@@ -32,6 +32,7 @@ export interface Question {
   answerCount: number;
   voteCount: number;
   isSolved: boolean;
+  isLiked?: boolean; // 当前用户是否已点赞
   createdAt: string;
   updatedAt: string;
 }
@@ -46,6 +47,7 @@ export interface Answer {
   authorName: string;
   voteCount: number;
   isAccepted: boolean;
+  isLiked?: boolean; // 当前用户是否已点赞
   createdAt: string;
   updatedAt: string;
 }

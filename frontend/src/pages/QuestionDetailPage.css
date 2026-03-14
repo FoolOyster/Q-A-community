@@ -9,12 +9,18 @@
 /* 问题卡片 */
 .question-detail-card {
   background-color: var(--bg-primary);
-  border-radius: 16px;
-  padding: 2.5rem;
+  border-radius: 12px;
+  padding: 1.75rem;
   margin-bottom: 2rem;
   border: 2px solid var(--border-light);
-  box-shadow: var(--shadow-md);
+  cursor: default;
+  transition: all var(--transition-base) var(--ease-in-out);
   animation: slideUp var(--transition-base) var(--ease-out);
+}
+
+.question-detail-card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
 }
 
 /* 问题头部 */
@@ -158,6 +164,26 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.action-button::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(37, 99, 235, 0.1);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+.action-button:active::before {
+  width: 300px;
+  height: 300px;
 }
 
 .action-button:hover {
@@ -172,6 +198,19 @@
   color: white;
   border-color: var(--primary);
   box-shadow: var(--shadow-md);
+  animation: likeAnimation 0.3s var(--ease-out);
+}
+
+@keyframes likeAnimation {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 .action-button.danger {
@@ -213,11 +252,17 @@
 /* 回答表单 */
 .answer-form {
   background-color: var(--bg-primary);
-  border-radius: 16px;
-  padding: 2rem;
+  border-radius: 12px;
+  padding: 1.75rem;
   margin-bottom: 2rem;
   border: 2px solid var(--border-light);
+  transition: all var(--transition-base) var(--ease-in-out);
   animation: slideUp var(--transition-base) var(--ease-out) 0.1s;
+}
+
+.answer-form:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
 }
 
 .answer-form-title {
@@ -277,13 +322,13 @@
 .answers-list {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
 .answer-card {
   background-color: var(--bg-primary);
-  border-radius: 16px;
-  padding: 2rem;
+  border-radius: 12px;
+  padding: 1.75rem;
   border: 2px solid var(--border-light);
   transition: all var(--transition-base) var(--ease-in-out);
   animation: slideUp var(--transition-base) var(--ease-out);
@@ -296,8 +341,8 @@
 }
 
 .answer-card:hover {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-4px);
 }
 
 .answer-header {

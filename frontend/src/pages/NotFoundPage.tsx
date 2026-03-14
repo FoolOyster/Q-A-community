@@ -1,11 +1,14 @@
 import { Link } from 'react-router-dom';
+import './NotFoundPage.css';
 
 function NotFoundPage() {
   return (
-    <div style={{ textAlign: 'center', marginTop: '100px' }}>
-      <h1>404</h1>
-      <p>页面未找到</p>
-      <Link to="/">返回首页</Link>
+    <div className="not-found-container">
+      <h1 className="not-found-code">404</h1>
+      <p className="not-found-message">页面未找到</p>
+      <Link to="/" className="not-found-link">
+        返回首页
+      </Link>
     </div>
   );
 }

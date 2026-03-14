@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { authApi } from '../services/api';
+import './AuthPage.css';
 
 function RegisterPage() {
   const [username, setUsername] = useState('');
@@ -35,53 +36,52 @@ function RegisterPage() {
   };
 
   return (
-    <div style={{ maxWidth: '400px', margin: '50px auto', padding: '20px' }}>
-      <h1>注册</h1>
-      {error && <div style={{ color: 'red', marginBottom: '10px' }}>{error}</div>}
-      <form onSubmit={handleSubmit}>
-        <div style={{ marginBottom: '15px' }}>
-          <label>
-            用户名:
+    <div className="auth-container">
+      <div className="auth-card">
+        <h1 className="auth-title">注册</h1>
+        {error && <div className="auth-error">{error}</div>}
+        <form onSubmit={handleSubmit} className="auth-form">
+          <div className="auth-form-group">
+            <label className="auth-label">用户名</label>
             <input
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               required
-              style={{ width: '100%', padding: '8px', marginTop: '5px' }}
+              className="auth-input"
+              placeholder="请输入用户名"
             />
-          </label>
-        </div>
-        <div style={{ marginBottom: '15px' }}>
-          <label>
-            邮箱:
+          </div>
+          <div className="auth-form-group">
+            <label className="auth-label">邮箱</label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              style={{ width: '100%', padding: '8px', marginTop: '5px' }}
+              className="auth-input"
+              placeholder="请输入邮箱"
             />
-          </label>
-        </div>
-        <div style={{ marginBottom: '15px' }}>
-          <label>
-            密码:
+          </div>
+          <div className="auth-form-group">
+            <label className="auth-label">密码</label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              style={{ width: '100%', padding: '8px', marginTop: '5px' }}
+              className="auth-input"
+              placeholder="请输入密码"
             />
-          </label>
-        </div>
-        <button type="submit" disabled={loading} style={{ width: '100%', padding: '10px' }}>
-          {loading ? '注册中...' : '注册'}
-        </button>
-      </form>
-      <p style={{ marginTop: '15px' }}>
-        已有账号？ <Link to="/login">登录</Link>
-      </p>
+          </div>
+          <button type="submit" disabled={loading} className="auth-submit-button">
+            {loading ? '注册中...' : '注册'}
+          </button>
+        </form>
+        <p className="auth-footer">
+          已有账号？ <Link to="/login">登录</Link>
+        </p>
+      </div>
     </div>
   );
 }

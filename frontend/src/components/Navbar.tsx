@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import './Navbar.css';
 
 function Navbar() {
   const { isAuthenticated, user, logout } = useAuth();
@@ -11,64 +12,37 @@ function Navbar() {
   };
 
   return (
-    <nav style={{
-      backgroundColor: '#2563eb',
-      color: 'white',
-      padding: '1rem 2rem',
-      display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
-    }}>
-      <div style={{ display: 'flex', gap: '2rem', alignItems: 'center' }}>
-        <Link to="/" style={{ color: 'white', textDecoration: 'none', fontSize: '1.5rem', fontWeight: 'bold' }}>
+    <nav className="navbar">
+      <div className="navbar-left">
+        <Link to="/" className="navbar-logo">
           问答社区
         </Link>
-        <Link to="/" style={{ color: 'white', textDecoration: 'none' }}>
+        <Link to="/" className="navbar-link">
           首页
         </Link>
         {isAuthenticated && (
-          <Link to="/questions/ask" style={{ color: 'white', textDecoration: 'none' }}>
+          <Link to="/questions/ask" className="navbar-link">
             写问题
           </Link>
         )}
       </div>
 
-      <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+      <div className="navbar-right">
         {isAuthenticated ? (
           <>
-            <Link to="/profile" style={{ color: 'white', textDecoration: 'none' }}>
+            <Link to="/profile" className="navbar-user">
               {user?.username} ({user?.points} 积分)
             </Link>
-            <button
-              onClick={handleLogout}
-              style={{
-                backgroundColor: 'transparent',
-                color: 'white',
-                border: '1px solid white',
-                padding: '0.5rem 1rem',
-                borderRadius: '4px',
-                cursor: 'pointer'
-              }}
-            >
+            <button onClick={handleLogout} className="navbar-logout-button">
               退出
             </button>
           </>
         ) : (
           <>
-            <Link to="/login" style={{ color: 'white', textDecoration: 'none' }}>
+            <Link to="/login" className="navbar-link">
               登录
             </Link>
-            <Link
-              to="/register"
-              style={{
-                color: '#2563eb',
-                backgroundColor: 'white',
-                textDecoration: 'none',
-                padding: '0.5rem 1rem',
-                borderRadius: '4px'
-              }}
-            >
+            <Link to="/register" className="navbar-register-button">
               注册
             </Link>
           </>

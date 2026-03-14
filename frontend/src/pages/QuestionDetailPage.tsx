@@ -20,7 +20,6 @@ function QuestionDetailPage() {
   const [error, setError] = useState('');
   const [answerContent, setAnswerContent] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [isLiked, setIsLiked] = useState(false);
 
   // 加载问题详情
   const loadQuestion = async () => {
@@ -78,21 +77,23 @@ function QuestionDetailPage() {
       return;
     }
 
-    if (!questionId) return;
+    if (!questionId || !question) return;
 
     try {
-      if (isLiked) {
+      if (question.isLiked) {
         await questionApi.unlikeQuestion(Number(questionId));
-        setIsLiked(false);
-        if (question) {
-          setQuestion({ ...question, voteCount: question.voteCount - 1 });
-        }
+        setQuestion({
+          ...question,
+          isLiked: false,
+          voteCount: question.voteCount - 1
+        });
       } else {
         await questionApi.likeQuestion(Number(questionId));
-        setIsLiked(true);
-        if (question) {
-          setQuestion({ ...question, voteCount: question.voteCount + 1 });
-        }
+        setQuestion({
+          ...question,
+          isLiked: true,
+          voteCount: question.voteCount + 1
+        });
       }
     } catch (err: any) {
       alert(err.response?.data?.message || '操作失败');
@@ -185,10 +186,17 @@ function QuestionDetailPage() {
     }
 
     try {
-      await answerApi.likeAnswer(answerId);
+      const answer = answers.find(a => a.id === answerId);
+      if (!answer) return;
+
+      if (answer.isLiked) {
+        await answerApi.unlikeAnswer(answerId);
+      } else {
+        await answerApi.likeAnswer(answerId);
+      }
       await loadAnswers();
     } catch (err: any) {
-      alert(err.response?.data?.message || '点赞失败');
+      alert(err.response?.data?.message || '操作失败');
     }
   };
 
@@ -261,9 +269,9 @@ function QuestionDetailPage() {
 
         {/* 操作栏 */}
         <div className="question-actions">
-          <button onClick={handleLike} className={`action-button ${isLiked ? 'liked' : ''}`}>
+          <button onClick={handleLike} className={`action-button ${question.isLiked ? 'liked' : ''}`}>
             <span>👍</span>
-            <span>{isLiked ? '已点赞' : '点赞'}</span>
+            <span>{question.isLiked ? '已点赞' : '点赞'}</span>
           </button>
 
           {isAuthor && (
@@ -335,9 +343,12 @@ function QuestionDetailPage() {
                 </div>
 
                 <div className="answer-actions">
-                  <button onClick={() => handleLikeAnswer(answer.id)} className="action-button">
+                  <button
+                    onClick={() => handleLikeAnswer(answer.id)}
+                    className={`action-button ${answer.isLiked ? 'liked' : ''}`}
+                  >
                     <span>👍</span>
-                    <span>{answer.voteCount} 点赞</span>
+                    <span>{answer.isLiked ? '已点赞' : '点赞'} ({answer.voteCount})</span>
                   </button>
 
                   {isAuthor && !answer.isAccepted && (

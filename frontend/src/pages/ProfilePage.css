@@ -1,0 +1,45 @@
+/* 个人中心页面样式 */
+.profile-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 2rem;
+  animation: fadeIn var(--transition-base) var(--ease-out);
+}
+
+.profile-card {
+  background-color: var(--bg-primary);
+  border-radius: 12px;
+  padding: 2.5rem;
+  border: 2px solid var(--border-light);
+  box-shadow: var(--shadow-lg);
+  animation: slideUp var(--transition-base) var(--ease-out);
+  text-align: center;
+}
+
+.profile-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 1rem 0;
+}
+
+.profile-message {
+  font-size: 1.125rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .profile-container {
+    padding: 1rem;
+  }
+
+  .profile-card {
+    padding: 2rem 1.5rem;
+  }
+
+  .profile-title {
+    font-size: 1.75rem;
+  }
+}

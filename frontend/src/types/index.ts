@@ -90,6 +90,7 @@ export interface RankingUser {
 export interface PointsRankingResponseData {
   list: RankingUser[];
   myRank: number | null;
+  type: 'total' | 'daily';
   pagination: Pagination;
 }
 

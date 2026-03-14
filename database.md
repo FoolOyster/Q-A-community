@@ -43,6 +43,13 @@
 - `created_at`：创建时间
 - `updated_at`：更新时间
 
+## point_records 表
+- `id`：积分流水 ID
+- `user_id`：积分所属用户 ID
+- `delta`：积分变化值，可正可负
+- `created_at`：积分变化时间
+- 索引：`(user_id, created_at)`、`(created_at, user_id, delta)`，用于用户积分流水查询和日榜聚合
+
 ## votes 表
 - `id`：点赞记录 ID
 - `user_id`：点赞用户 ID
@@ -56,3 +63,4 @@
 - 回答评论数冗余在 `answers.comment_count`
 - 问题解决状态由 `questions.is_solved` 表示，只要存在至少一个已采纳回答即可视为已解决
 - 积分排行榜按 `points DESC, created_at ASC, id ASC` 排序
+- 日榜按用户当天正向获得积分总和排序，不统计当天扣减积分

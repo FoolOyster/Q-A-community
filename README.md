@@ -13,7 +13,7 @@
 - ✅ 点赞/取消点赞（问题和回答）
 - ✅ 采纳回答（支持多答案采纳）
 - ✅ 个人中心（统计数据、我的问题、我的回答）
-- ✅ 积分排行榜（总积分排名、我的名次、分页）
+- ✅ 积分排行榜（总榜 / 日榜、我的名次、分页）
 - ✅ 积分系统（发布问题 -5、发布回答 +10、被采纳 +30、获赞自动结算）
 
 ### 技术亮点
@@ -168,7 +168,7 @@ npm run dev
 - `GET /api/me/answers` - 获取我的回答列表
 
 ### 排行榜接口
-- `GET /api/rankings/points` - 获取积分排行榜
+- `GET /api/rankings/points` - 获取积分排行榜（支持总榜 / 日榜）
 
 ### 通知接口
 - `GET /api/me/notifications` - 获取我的通知列表
@@ -202,7 +202,7 @@ npm run dev
 - 我的回答列表
 
 ### 积分排行榜
-- 展示用户总积分排名
+- 展示用户总榜和日榜排名
 - 最多只展示前 30 名用户
 - 登录用户显示“我的排名”
 - 榜单分页加载，前 3 名特殊样式
@@ -215,6 +215,7 @@ cd backend
 npm run migrate-cover  # 添加 cover 字段
 npm run migrate-comments # 添加评论表和评论计数
 npm run migrate-notifications # 添加通知表
+npm run migrate-point-records # 添加积分流水表
 npm run optimize-db    # 优化数据库
 ```
 

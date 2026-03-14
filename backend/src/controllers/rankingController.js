@@ -1,15 +1,20 @@
-const { listPointsRanking, getUserPointsRank } = require('../models/rankingModel');
+const { listPointsRanking, getUserRankingPosition } = require('../models/rankingModel');
+
+function normalizeRankingType(type) {
+  return type === 'daily' ? 'daily' : 'total';
+}
 
 async function listPointsRankingHandler(req, res, next) {
   try {
     const page = Math.max(Number(req.query.page) || 1, 1);
     const pageSize = Math.min(Math.max(Number(req.query.pageSize) || 10, 1), 20);
-    const result = await listPointsRanking({ page, pageSize });
+    const type = normalizeRankingType(req.query.type);
+    const result = await listPointsRanking({ page, pageSize, type });
     const maxPage = Math.max(Math.ceil(result.total / pageSize), 1);
     let myRank = null;
 
     if (req.user?.userId) {
-      myRank = await getUserPointsRank(req.user.userId);
+      myRank = await getUserRankingPosition(req.user.userId, type);
     }
 
     return res.json({
@@ -17,6 +22,7 @@ async function listPointsRankingHandler(req, res, next) {
       data: {
         list: result.list,
         myRank,
+        type,
         pagination: {
           page: Math.min(page, maxPage),
           pageSize,

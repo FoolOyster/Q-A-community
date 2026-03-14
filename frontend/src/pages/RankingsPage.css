@@ -30,6 +30,30 @@
   color: var(--text-secondary);
 }
 
+.rankings-switcher {
+  display: inline-flex;
+  gap: 0.5rem;
+  padding: 0.35rem;
+  margin-top: 1.25rem;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.08);
+}
+
+.rankings-switcher-button {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 0.65rem 1.1rem;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.rankings-switcher-button.active {
+  background: linear-gradient(135deg, var(--primary) 0%, #60a5fa 100%);
+  color: white;
+  box-shadow: var(--shadow-sm);
+}
+
 .rankings-my-rank-card {
   min-width: 13rem;
   padding: 1.25rem 1.5rem;
@@ -242,6 +266,13 @@
 .rankings-page-info {
   color: var(--text-secondary);
   font-weight: 600;
+}
+
+.rankings-footnote {
+  margin-top: 1rem;
+  text-align: center;
+  color: var(--text-tertiary);
+  font-size: 0.95rem;
 }
 
 @media (max-width: 900px) {

@@ -38,3 +38,9 @@ ON `notifications` (`user_id`, `is_read`, `created_at`);
 
 CREATE INDEX `idx_users_points_created_at_id`
 ON `users` (`points`, `created_at`, `id`);
+
+CREATE INDEX `idx_point_records_user_created_at`
+ON `point_records` (`user_id`, `created_at`);
+
+CREATE INDEX `idx_point_records_created_at_user_delta`
+ON `point_records` (`created_at`, `user_id`, `delta`);

@@ -281,7 +281,18 @@ async function listUserAnswers(userId, options = {}) {
 }
 
 async function adjustUserPoints(executor, userId, delta) {
+  if (!delta) {
+    return;
+  }
+
   await executor.execute('UPDATE users SET points = points + ? WHERE id = ?', [delta, userId]);
+  await executor.execute(
+    `
+      INSERT INTO point_records (user_id, delta)
+      VALUES (?, ?)
+    `,
+    [userId, delta]
+  );
 }
 
 module.exports = {

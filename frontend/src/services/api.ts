@@ -192,7 +192,7 @@ export const notificationApi = {
 };
 
 export const rankingApi = {
-  getPointsRanking: (params?: { page?: number; pageSize?: number }) => {
+  getPointsRanking: (params?: { page?: number; pageSize?: number; type?: 'total' | 'daily' }) => {
     return http.get('/rankings/points', { params });
   },
 };

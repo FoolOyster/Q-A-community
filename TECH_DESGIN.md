@@ -125,6 +125,7 @@ backend/
 - 回答被点赞：+10 积分
 - 取消回答点赞：-10 积分
 - 使用数据库事务保证积分操作的原子性
+- 使用 `point_records` 表记录每次积分变动，为日榜统计提供数据基础
 
 ### 评论系统
 - 支持对回答发表评论，评论内容使用纯文本存储
@@ -155,9 +156,12 @@ backend/
 
 ### 积分排行榜
 - 提供公开访问的积分榜页面 `/rankings`
-- 榜单按总积分倒序，积分相同时按注册时间、用户 ID 保持稳定排序
+- 榜单支持总榜和日榜两种模式
+- 总榜按总积分倒序，日榜按当天正向获得积分倒序
+- 积分相同时按注册时间、用户 ID 保持稳定排序
 - 接口支持分页，登录状态额外返回 `myRank`
 - `users(points, created_at, id)` 复合索引支撑排序与名次查询
+- `point_records(created_at, user_id, delta)` 索引支撑日榜聚合
 
 ## 数据库设计
 
@@ -176,6 +180,9 @@ backend/
 
 ### notifications 表
 - id, user_id, actor_id, type, title, content, related_question_id, related_answer_id, is_read, read_at, created_at
+
+### point_records 表
+- id, user_id, delta, created_at
 
 ### votes 表
 - id, user_id, target_type (question/answer), target_id, created_at
@@ -197,6 +204,7 @@ backend/
 - 分页查询限制（最大 50 条/页）
 - 问题列表支持按创建时间、点赞热度、未解决状态排序，并支持标签筛选
 - 排行榜查询按积分分页，并通过复合索引降低排序与名次查询成本
+- 日榜查询基于积分流水表按日聚合，只统计当天正向积分
 
 ## 安全措施
 

@@ -456,6 +456,7 @@ Authorization: Bearer {{token}}
   - 未登录请求，断言 `data.myRank = null`
   - 登录请求，断言 `data.myRank` 为数字或 `null`
   - 当数据量超过 30 个用户时，断言 `data.pagination.total = 30`
+  - 日榜请求：`{{baseUrl}}/api/rankings/points?page=1&pageSize=10&type=daily`
 
 ## 4.9 清理数据
 
@@ -583,3 +584,4 @@ Authorization: Bearer {{token}}
 
 - 进入 `backend/` 目录后执行：`npm.cmd run optimize-db`
 - 该脚本会补充排行榜所需的 `users(points, created_at, id)` 复合索引
+- 若要启用日榜，请先执行：`npm.cmd run migrate-point-records`

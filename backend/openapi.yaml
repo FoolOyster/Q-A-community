@@ -754,7 +754,7 @@ paths:
     get:
       tags: [Rankings]
       summary: 获取积分排行榜
-      description: 分页获取社区总积分排行榜，仅返回前 30 名用户。未登录时 myRank 为 null，登录后仅当前用户位于前 30 名时返回名次。
+      description: 分页获取社区积分排行榜，支持总榜和日榜，仅返回前 30 名用户。未登录时 myRank 为 null，登录后仅当前用户位于前 30 名时返回名次。
       parameters:
         - in: query
           name: page
@@ -769,6 +769,12 @@ paths:
             default: 10
             minimum: 1
             maximum: 20
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [total, daily]
+            default: total
       responses:
         '200':
           description: 获取成功
@@ -1519,6 +1525,10 @@ components:
               type: integer
               nullable: true
               example: 7
+            type:
+              type: string
+              enum: [total, daily]
+              example: total
             pagination:
               $ref: '#/components/schemas/Pagination'
         message:

@@ -5,6 +5,7 @@ import type { RankingUser } from '../types';
 import './RankingsPage.css';
 
 const PAGE_SIZE = 10;
+type RankingType = 'total' | 'daily';
 
 function RankingsPage() {
   const { isAuthenticated } = useAuth();
@@ -14,6 +15,7 @@ function RankingsPage() {
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [myRank, setMyRank] = useState<number | null>(null);
+  const [rankingType, setRankingType] = useState<RankingType>('total');
 
   const totalPages = Math.max(Math.ceil(total / PAGE_SIZE), 1);
 
@@ -26,6 +28,7 @@ function RankingsPage() {
         const response = await rankingApi.getPointsRanking({
           page,
           pageSize: PAGE_SIZE,
+          type: rankingType,
         });
         const rankingData = response.data.data;
         setList(rankingData.list);
@@ -39,13 +42,18 @@ function RankingsPage() {
     };
 
     loadRanking();
-  }, [page]);
+  }, [page, rankingType]);
 
   const topThreeUsers = useMemo(() => list.slice(0, 3), [list]);
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('zh-CN');
+  };
+
+  const handleChangeRankingType = (type: RankingType) => {
+    setRankingType(type);
+    setPage(1);
   };
 
   const getRankBadgeText = (rank: number) => {
@@ -73,7 +81,27 @@ function RankingsPage() {
       <section className="rankings-hero">
         <div>
           <h1 className="rankings-title">积分排行榜</h1>
-          <p className="rankings-subtitle">展示社区用户总积分排名，积分相同时按注册时间和用户 ID 排序。</p>
+          <p className="rankings-subtitle">
+            {rankingType === 'total'
+              ? '展示社区用户总积分排名，积分相同时按注册时间和用户 ID 排序。'
+              : '展示用户当天获得积分的日榜排名，仅统计当日正向增加的积分。'}
+          </p>
+          <div className="rankings-switcher" role="tablist" aria-label="排行榜类型">
+            <button
+              type="button"
+              className={`rankings-switcher-button ${rankingType === 'total' ? 'active' : ''}`}
+              onClick={() => handleChangeRankingType('total')}
+            >
+              总榜
+            </button>
+            <button
+              type="button"
+              className={`rankings-switcher-button ${rankingType === 'daily' ? 'active' : ''}`}
+              onClick={() => handleChangeRankingType('daily')}
+            >
+              日榜
+            </button>
+          </div>
         </div>
         {isAuthenticated && (
           <div className="rankings-my-rank-card">
@@ -92,7 +120,9 @@ function RankingsPage() {
               <span className="ranking-podium-badge">{getRankBadgeText(user.rank)}</span>
               <div className="ranking-avatar">{user.username.slice(0, 1).toUpperCase()}</div>
               <h2 className="ranking-name">{user.username}</h2>
-              <p className="ranking-points">{user.points} 积分</p>
+              <p className="ranking-points">
+                {user.points} {rankingType === 'daily' ? '今日积分' : '积分'}
+              </p>
               <p className="ranking-meta">注册于 {formatDate(user.createdAt)}</p>
             </article>
           ))}
@@ -106,7 +136,7 @@ function RankingsPage() {
           <div className="rankings-list-header">
             <span>排名</span>
             <span>用户</span>
-            <span>积分</span>
+            <span>{rankingType === 'daily' ? '今日积分' : '积分'}</span>
             <span>注册时间</span>
           </div>
 
@@ -152,6 +182,10 @@ function RankingsPage() {
           </button>
         </div>
       )}
+
+      <p className="rankings-footnote">
+        仅展示前 30 名用户。{rankingType === 'daily' ? '日榜只统计用户当天正向获得的积分。' : ''}
+      </p>
     </div>
   );
 }

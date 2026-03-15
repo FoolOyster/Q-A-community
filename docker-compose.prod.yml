@@ -1,0 +1,68 @@
+services:
+  mysql:
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+    ports: []
+
+  backend:
+    environment:
+      PORT: 3000
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      DB_CONNECTION_LIMIT: ${DB_CONNECTION_LIMIT}
+      DB_MAX_IDLE: ${DB_MAX_IDLE}
+      DB_IDLE_TIMEOUT: ${DB_IDLE_TIMEOUT}
+      DB_CONNECT_TIMEOUT: ${DB_CONNECT_TIMEOUT}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN}
+      DB_WAIT_RETRIES: ${DB_WAIT_RETRIES}
+      DB_WAIT_DELAY_MS: ${DB_WAIT_DELAY_MS}
+    ports: []
+
+  frontend:
+    ports: []
+
+  caddy:
+    image: caddy:2.8-alpine
+    container_name: qa-community-caddy
+    restart: unless-stopped
+    depends_on:
+      - frontend
+      - backend
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN}
+    ports:
+      - "${APP_HTTP_PORT}:80"
+      - "${APP_HTTPS_PORT}:443"
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  mysql-backup:
+    image: mysql:8.0
+    container_name: qa-community-mysql-backup
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      BACKUP_INTERVAL_HOURS: ${BACKUP_INTERVAL_HOURS}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS}
+    volumes:
+      - ./deploy/backup/backup.sh:/scripts/backup.sh:ro
+      - ./backups/mysql:/backups
+    command: ["sh", "/scripts/backup.sh"]
+
+volumes:
+  caddy_data:
+  caddy_config:

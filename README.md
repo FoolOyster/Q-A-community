@@ -80,6 +80,47 @@ docker compose down
 docker compose down -v
 ```
 
+### 生产环境 Docker 部署
+
+生产环境建议使用专用变量文件和增强编排：
+
+```bash
+docker compose --env-file .env.docker -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
+
+生产方案包含：
+
+- `.env.docker`：生产环境专用变量模板
+- `docker-compose.prod.yml`：生产环境覆盖编排
+- Caddy 自动 HTTPS 与域名反向代理
+- MySQL 自动逻辑备份服务
+
+关键文件：
+
+- [/.env.docker](/e:/CODE/问答社区/.env.docker)
+- [/docker-compose.prod.yml](/e:/CODE/问答社区/docker-compose.prod.yml)
+- [/deploy/caddy/Caddyfile](/e:/CODE/问答社区/deploy/caddy/Caddyfile)
+- [/deploy/backup/backup.sh](/e:/CODE/问答社区/deploy/backup/backup.sh)
+
+使用说明：
+
+- 将 `.env.docker` 中的 `APP_DOMAIN` 改成真实域名
+- 将 `MYSQL_ROOT_PASSWORD`、`DB_PASSWORD`、`JWT_SECRET` 改成强密码
+- 确保域名已解析到部署服务器公网 IP
+- 确保服务器已放行 `80` 和 `443` 端口
+
+启动后访问：
+
+- 网站首页：`https://你的域名`
+- 健康检查：`https://你的域名/api/health`
+
+备份说明：
+
+- 备份文件默认输出到项目根目录 [backups/mysql](/e:/CODE/问答社区/backups/mysql)
+- 默认每 24 小时备份一次
+- 默认保留 7 天
+- 可通过 `.env.docker` 中的 `BACKUP_INTERVAL_HOURS`、`BACKUP_RETENTION_DAYS` 调整
+
 ### 2. 配置数据库
 创建 MySQL 数据库：
 ```sql
@@ -251,6 +292,7 @@ npm run optimize-db    # 优化数据库
 ### Docker 部署文件
 
 - 根目录 [docker-compose.yml](/e:/CODE/问答社区/docker-compose.yml)
+- 生产覆盖编排 [docker-compose.prod.yml](/e:/CODE/问答社区/docker-compose.prod.yml)
 - 后端镜像 [backend/Dockerfile](/e:/CODE/问答社区/backend/Dockerfile)
 - 后端启动脚本 [backend/scripts/docker-entrypoint.sh](/e:/CODE/问答社区/backend/scripts/docker-entrypoint.sh)
 - 前端镜像 [frontend/Dockerfile](/e:/CODE/问答社区/frontend/Dockerfile)

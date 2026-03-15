@@ -279,6 +279,19 @@ npm run dev
 docker compose up -d --build
 ```
 
+### 生产部署增强
+
+- 使用 `.env.docker` 管理生产环境域名、密钥、数据库口令和备份策略
+- 使用 `docker-compose.prod.yml` 关闭开发期端口暴露，增加 HTTPS 反向代理与自动备份服务
+- 使用 Caddy 处理域名证书申请和 `80/443` 流量入口
+- 使用独立 `mysql-backup` 服务定时执行 `mysqldump` 并保留最近若干天备份
+
+生产部署命令：
+
+```bash
+docker compose --env-file .env.docker -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
+
 ## 已知问题和改进方向
 
 ### 已修复

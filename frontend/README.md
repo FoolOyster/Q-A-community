@@ -49,6 +49,12 @@ npm run build
 docker compose up -d --build
 ```
 
+生产环境若需要域名和 HTTPS，请在项目根目录执行：
+
+```bash
+docker compose --env-file .env.docker -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
+
 ### 预览生产构建
 
 ```bash

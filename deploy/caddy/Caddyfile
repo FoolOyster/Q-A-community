@@ -1,0 +1,8 @@
+{$APP_DOMAIN} {
+  encode gzip zstd
+
+  @api path /api/*
+  reverse_proxy @api backend:3000
+
+  reverse_proxy frontend:80
+}

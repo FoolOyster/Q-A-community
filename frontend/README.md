@@ -35,6 +35,20 @@ npm run dev
 npm run build
 ```
 
+### Docker 部署
+
+前端镜像采用多阶段构建：
+
+- 第一阶段使用 Node 构建 Vite 产物
+- 第二阶段使用 Nginx 托管静态文件
+- `/api` 请求会由 Nginx 反向代理到后端容器
+
+通常直接在项目根目录执行：
+
+```bash
+docker compose up -d --build
+```
+
 ### 预览生产构建
 
 ```bash
@@ -86,6 +100,12 @@ frontend/
 
 ```
 VITE_API_BASE_URL=http://localhost:3000/api
+```
+
+在 Docker 部署中默认使用：
+
+```
+VITE_API_BASE_URL=/api
 ```
 
 ## 开发规范

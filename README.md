@@ -53,6 +53,33 @@ git clone <repository-url>
 cd 问答社区
 ```
 
+### Docker 一键部署
+
+如果本机已安装 Docker 和 Docker Compose，可以直接执行：
+
+```bash
+docker compose up -d --build
+```
+
+启动完成后访问：
+
+- 前端：`http://localhost:5173`
+- 后端健康检查：`http://localhost:3000/api/health`
+
+默认说明：
+
+- MySQL 端口：`3306`
+- 后端容器会自动等待数据库启动、自动初始化表结构、执行迁移并优化索引
+- 前端通过 Nginx 反向代理 `/api` 到后端，无需手动改接口地址
+
+常用命令：
+
+```bash
+docker compose logs -f
+docker compose down
+docker compose down -v
+```
+
 ### 2. 配置数据库
 创建 MySQL 数据库：
 ```sql
@@ -220,6 +247,14 @@ npm run migrate-notifications # 添加通知表
 npm run migrate-point-records # 添加积分流水表
 npm run optimize-db    # 优化数据库
 ```
+
+### Docker 部署文件
+
+- 根目录 [docker-compose.yml](/e:/CODE/问答社区/docker-compose.yml)
+- 后端镜像 [backend/Dockerfile](/e:/CODE/问答社区/backend/Dockerfile)
+- 后端启动脚本 [backend/scripts/docker-entrypoint.sh](/e:/CODE/问答社区/backend/scripts/docker-entrypoint.sh)
+- 前端镜像 [frontend/Dockerfile](/e:/CODE/问答社区/frontend/Dockerfile)
+- 前端 Nginx 配置 [frontend/nginx/default.conf](/e:/CODE/问答社区/frontend/nginx/default.conf)
 
 ### 代码规范
 - 前端使用 TypeScript 严格模式

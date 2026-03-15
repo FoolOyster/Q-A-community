@@ -236,6 +236,8 @@ backend/
 ### 环境要求
 - Node.js >= 18
 - MySQL >= 8.0
+- Docker >= 24
+- Docker Compose >= 2
 
 ### 环境变量配置
 ```env
@@ -264,6 +266,17 @@ npm start
 cd frontend
 npm install
 npm run dev
+```
+
+### Docker 一键部署
+
+- 根目录提供 `docker-compose.yml` 统一编排前端、后端和 MySQL
+- 后端镜像启动时会自动等待数据库、执行初始化、迁移和索引优化
+- 前端镜像使用多阶段构建，最终由 Nginx 托管静态资源并反向代理 `/api`
+- 一键启动命令：
+
+```bash
+docker compose up -d --build
 ```
 
 ## 已知问题和改进方向
